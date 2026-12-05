@@ -308,9 +308,9 @@ interface TradeCalendarProps {
                               : 'border-border'
                       } ${hasTrades ? 'cursor-pointer hover:border-brand/60 hover:shadow-xs' : ''
                       } ${isProfitable
-                        ? 'bg-emerald-500/[0.04]'
+                        ? 'bg-emerald-500/[0.08] dark:bg-emerald-500/[0.10]'
                         : isLoss
-                            ? 'bg-rose-500/[0.04]'
+                            ? 'bg-rose-500/[0.08] dark:bg-rose-500/[0.10]'
                             : ''
                       }`}
             >
@@ -330,12 +330,12 @@ interface TradeCalendarProps {
                                 {hasTrades && (
                                   <div className="flex items-center gap-0.5 sm:gap-1 flex-wrap justify-end">
                                     {d.data!.wins > 0 && (
-                      <span className="inline-flex items-center text-[8.5px] sm:text-[9px] font-mono font-bold text-trade-green-content bg-emerald-500/15 px-1 py-0.2 sm:py-0.5 rounded">
+                      <span className="inline-flex items-center text-[10px] sm:text-[11px] font-mono font-bold text-trade-green-content bg-emerald-500/15 px-1.5 py-0.5 rounded">
                         {d.data!.wins}W
                       </span>
                     )}
                     {d.data!.losses > 0 && (
-                      <span className="inline-flex items-center text-[8.5px] sm:text-[9px] font-mono font-bold text-trade-red-content bg-rose-500/15 px-1 py-0.2 sm:py-0.5 rounded">
+                      <span className="inline-flex items-center text-[10px] sm:text-[11px] font-mono font-bold text-trade-red-content bg-rose-500/15 px-1.5 py-0.5 rounded">
                         {d.data!.losses}L
                       </span>
                                     )}
@@ -358,7 +358,7 @@ interface TradeCalendarProps {
                                             decimals={0}
                                           />
                                         </div>
-                                            <div className="text-[9.5px] sm:text-[10.5px] text-text-muted tabular-nums truncate flex items-center justify-end gap-1.5">
+                                            <div className="text-[11px] text-text-muted tabular-nums truncate flex items-center justify-end gap-1.5">
                                               <span className="hidden sm:inline">
                                                 {d.data!.trades.length} {d.data!.trades.length === 1 ? 'trade' : 'trades'} •{' '}
                                               </span>

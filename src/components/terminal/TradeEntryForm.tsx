@@ -363,56 +363,64 @@ export const TradeEntryForm: React.FC<TradeEntryFormProps> = React.memo(({
                         : `No perp assets found matching "${assetSearchQuery}"`}
                     </div>
                   ) : (
-                    filteredAssets.map((asset) => {
-                      const isFav = isFavoriteTicker(asset.baseTicker, favoriteTickers);
-                      return (
-                        <div
-                          key={asset.symbol}
-                          onClick={() => handleSelectAsset(asset)}
-                          className="w-full flex items-center justify-between p-1.5 rounded-lg hover:bg-card-hover text-left transition-colors cursor-pointer group"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleToggleFavorite(asset.baseTicker);
-                              }}
-                              title={isFav ? `Remove ${asset.baseTicker} from favorites` : `Star ${asset.baseTicker} as favorite`}
-                              aria-label={isFav ? `Remove ${asset.baseTicker} from favorites` : `Star ${asset.baseTicker} as favorite`}
-                              className="p-1 rounded-md text-text-muted hover:text-brand-content transition-colors shrink-0"
-                            >
-                              <Star
-                                className={`w-3.5 h-3.5 transition-colors ${isFav ? 'text-brand-content fill-brand-content' : 'text-text-muted group-hover:text-brand-content'
-                                  }`}
-                              />
-                            </button>
-                            <CryptoIcon symbol={asset.baseTicker} size="sm" cmcId={asset.cmcId} />
-                            <div className="min-w-0 truncate">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono font-bold text-xs text-text-primary">
-                                  {asset.symbol}
+                    <>
+                      {filteredAssets.slice(0, 80).map((asset) => {
+                        const isFav = isFavoriteTicker(asset.baseTicker, favoriteTickers);
+                        return (
+                          <div
+                            key={asset.symbol}
+                            onClick={() => handleSelectAsset(asset)}
+                            style={{ contentVisibility: 'auto', containIntrinsicSize: '0 40px' }}
+                            className="w-full flex items-center justify-between p-1.5 rounded-lg hover:bg-card-hover text-left transition-colors cursor-pointer group"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleToggleFavorite(asset.baseTicker);
+                                }}
+                                title={isFav ? `Remove ${asset.baseTicker} from favorites` : `Star ${asset.baseTicker} as favorite`}
+                                aria-label={isFav ? `Remove ${asset.baseTicker} from favorites` : `Star ${asset.baseTicker} as favorite`}
+                                className="p-1 rounded-md text-text-muted hover:text-brand-content transition-colors shrink-0"
+                              >
+                                <Star
+                                  className={`w-3.5 h-3.5 transition-colors ${isFav ? 'text-brand-content fill-brand-content' : 'text-text-muted group-hover:text-brand-content'
+                                    }`}
+                                />
+                              </button>
+                              <CryptoIcon symbol={asset.baseTicker} size="sm" cmcId={asset.cmcId} />
+                              <div className="min-w-0 truncate">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-mono font-bold text-xs text-text-primary">
+                                    {asset.symbol}
+                                  </span>
+                                </div>
+                                <span className="text-[10px] text-text-muted truncate block">
+                                  {asset.name}
                                 </span>
                               </div>
-                              <span className="text-[10px] text-text-muted truncate block">
-                                {asset.name}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0 pl-2">
+                              <span className="font-mono font-bold text-xs text-trade-green-content dark:text-emerald-400 tabular-nums">
+                                ${formatLivePrice(asset.baseTicker)}
+                              </span>
+                              <span className="text-[10px] font-mono font-bold text-text-muted">
+                                #{asset.rank}
+                              </span>
+                              <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-canvas text-text-secondary font-mono">
+                                {asset.category}
                               </span>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0 pl-2">
-                            <span className="font-mono font-bold text-xs text-trade-green-content dark:text-emerald-400 tabular-nums">
-                              ${formatLivePrice(asset.baseTicker)}
-                            </span>
-                            <span className="text-[10px] font-mono font-bold text-text-muted">
-                              #{asset.rank}
-                            </span>
-                            <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-canvas text-text-secondary font-mono">
-                              {asset.category}
-                            </span>
-                          </div>
+                        );
+                      })}
+                      {filteredAssets.length > 80 && (
+                        <div className="text-center py-2 text-[10px] text-text-muted font-mono">
+                          Showing first 80 of {filteredAssets.length} assets • Type to refine search
                         </div>
-                      );
-                    })
+                      )}
+                    </>
                   )}
                 </div>
               </div>
@@ -518,7 +526,7 @@ export const TradeEntryForm: React.FC<TradeEntryFormProps> = React.memo(({
                     playMicroTick();
                     setLeverage(lev);
                   }}
-                  className={`px-3 py-1.5 rounded-xl border font-mono text-xs font-bold transition-all ${leverage === lev
+                  className={`h-[30px] flex items-center justify-center px-3 rounded-xl border font-mono text-xs font-bold transition-all ${leverage === lev
                     ? 'bg-brand/15 border-brand text-brand-content ring-1 ring-brand/30 shadow-xs'
                     : 'bg-canvas border-border text-text-muted hover:border-brand/40 hover:text-text-primary'
                     }`}
@@ -536,7 +544,7 @@ export const TradeEntryForm: React.FC<TradeEntryFormProps> = React.memo(({
                   onChange={(e) => setLeverage(Math.min(125, Math.max(1, parseInt(e.target.value, 10) || 1)))}
                   placeholder="Custom"
                   aria-label="Custom leverage multiplier"
-                  className="w-full h-[32px] sm:h-[30px] min-h-[30px] bg-canvas border border-border hover:border-border-muted rounded-xl px-2 text-xs font-mono font-bold text-center text-text-primary outline-hidden focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand focus-visible:border-brand transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-full h-[30px] bg-canvas border border-border hover:border-border-muted rounded-xl px-2 text-xs font-mono font-bold text-center text-text-primary outline-hidden focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand focus-visible:border-brand transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
               </div>
             </div>
@@ -632,6 +640,30 @@ export const TradeEntryForm: React.FC<TradeEntryFormProps> = React.memo(({
                 className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-mono font-bold text-text-primary focus:border-brand"
               />
             </div>
+          </div>
+
+          {/* Quick Risk Presets */}
+          <div className="flex items-center gap-1.5 pt-1">
+            <span className="text-[11px] text-text-muted uppercase font-bold">Quick Risk:</span>
+            {[0.5, 1.0, 1.5, 2.0].map((pct) => {
+              const isSelected = Math.abs(riskPercentage - pct) < 0.001;
+              return (
+                <button
+                  key={pct}
+                  type="button"
+                  onClick={() => {
+                    playMicroTick();
+                    setRiskPercentage(pct);
+                  }}
+                  className={`min-h-[28px] px-2.5 py-1 rounded-lg border text-xs font-mono font-bold transition-all touch-manipulation active:scale-[0.97] ${isSelected
+                    ? 'border-brand bg-brand/15 text-text-primary dark:text-brand-content ring-1 ring-brand/30 shadow-2xs'
+                    : 'border-border bg-canvas hover:border-brand/40 text-text-muted hover:text-text-primary'
+                    }`}
+                >
+                  {pct}%
+                </button>
+              );
+            })}
           </div>
 
           {/* Derived Live Sizing Metrics HUD */}
@@ -836,56 +868,64 @@ export const TradeEntryForm: React.FC<TradeEntryFormProps> = React.memo(({
                         : `No spot assets found matching "${assetSearchQuery}"`}
                     </div>
                   ) : (
-                    filteredAssets.map((asset) => {
-                      const isFav = isFavoriteTicker(asset.baseTicker, favoriteTickers);
-                      return (
-                        <div
-                          key={asset.baseTicker}
-                          onClick={() => handleSelectAsset(asset)}
-                          className="w-full flex items-center justify-between p-1.5 rounded-lg hover:bg-card-hover text-left transition-colors cursor-pointer group"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleToggleFavorite(asset.baseTicker);
-                              }}
-                              title={isFav ? `Remove ${asset.baseTicker} from favorites` : `Star ${asset.baseTicker} as favorite`}
-                              aria-label={isFav ? `Remove ${asset.baseTicker} from favorites` : `Star ${asset.baseTicker} as favorite`}
-                              className="p-1 rounded-md text-text-muted hover:text-brand-content transition-colors shrink-0"
-                            >
-                              <Star
-                                className={`w-3.5 h-3.5 transition-colors ${isFav ? 'text-brand-content fill-brand-content' : 'text-text-muted group-hover:text-brand-content'
-                                  }`}
-                              />
-                            </button>
-                            <CryptoIcon symbol={asset.baseTicker} size="sm" cmcId={asset.cmcId} />
-                            <div className="min-w-0 truncate">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono font-bold text-xs text-text-primary">
-                                  {asset.baseTicker}
+                    <>
+                      {filteredAssets.slice(0, 80).map((asset) => {
+                        const isFav = isFavoriteTicker(asset.baseTicker, favoriteTickers);
+                        return (
+                          <div
+                            key={asset.baseTicker}
+                            onClick={() => handleSelectAsset(asset)}
+                            style={{ contentVisibility: 'auto', containIntrinsicSize: '0 40px' }}
+                            className="w-full flex items-center justify-between p-1.5 rounded-lg hover:bg-card-hover text-left transition-colors cursor-pointer group"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleToggleFavorite(asset.baseTicker);
+                                }}
+                                title={isFav ? `Remove ${asset.baseTicker} from favorites` : `Star ${asset.baseTicker} as favorite`}
+                                aria-label={isFav ? `Remove ${asset.baseTicker} from favorites` : `Star ${asset.baseTicker} as favorite`}
+                                className="p-1 rounded-md text-text-muted hover:text-brand-content transition-colors shrink-0"
+                              >
+                                <Star
+                                  className={`w-3.5 h-3.5 transition-colors ${isFav ? 'text-brand-content fill-brand-content' : 'text-text-muted group-hover:text-brand-content'
+                                    }`}
+                                />
+                              </button>
+                              <CryptoIcon symbol={asset.baseTicker} size="sm" cmcId={asset.cmcId} />
+                              <div className="min-w-0 truncate">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-mono font-bold text-xs text-text-primary">
+                                    {asset.baseTicker}
+                                  </span>
+                                </div>
+                                <span className="text-[10px] text-text-muted truncate block">
+                                  {asset.name}
                                 </span>
                               </div>
-                              <span className="text-[10px] text-text-muted truncate block">
-                                {asset.name}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0 pl-2">
+                              <span className="font-mono font-bold text-xs text-trade-green-content dark:text-emerald-400 tabular-nums">
+                                ${formatLivePrice(asset.baseTicker)}
+                              </span>
+                              <span className="text-[10px] font-mono font-bold text-text-muted">
+                                #{asset.rank}
+                              </span>
+                              <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-canvas text-text-secondary font-mono">
+                                {asset.category}
                               </span>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0 pl-2">
-                            <span className="font-mono font-bold text-xs text-trade-green-content dark:text-emerald-400 tabular-nums">
-                              ${formatLivePrice(asset.baseTicker)}
-                            </span>
-                            <span className="text-[10px] font-mono font-bold text-text-muted">
-                              #{asset.rank}
-                            </span>
-                            <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-canvas text-text-secondary font-mono">
-                              {asset.category}
-                            </span>
-                          </div>
+                        );
+                      })}
+                      {filteredAssets.length > 80 && (
+                        <div className="text-center py-2 text-[10px] text-text-muted font-mono">
+                          Showing first 80 of {filteredAssets.length} assets • Type to refine search
                         </div>
-                      );
-                    })
+                      )}
+                    </>
                   )}
                 </div>
               </div>

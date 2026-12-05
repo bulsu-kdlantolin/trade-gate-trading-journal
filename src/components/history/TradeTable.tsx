@@ -327,13 +327,16 @@ export const TradeTable: React.FC<TradeTableProps> = React.memo(({
             <button
               type="button"
               onClick={() => { playMicroTick(); setViewMode('table'); }}
+              title="Trade Journal"
+              aria-label="Trade Journal"
               className={`relative z-10 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors duration-200 active:scale-[0.98] ${viewMode === 'table'
                 ? 'text-black font-extrabold'
                 : 'text-text-muted hover:text-text-primary'
                 }`}
             >
               <LayoutList className="w-3.5 h-3.5" />
-              <span>Table</span>
+              <span className="hidden sm:inline">Trade </span>
+              <span>Journal</span>
             </button>
             <button
               type="button"

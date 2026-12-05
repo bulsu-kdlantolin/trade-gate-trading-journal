@@ -210,6 +210,8 @@ export const StrategyLogo: React.FC<StrategyLogoProps> = ({
         <img
           src={avatar}
           alt={name}
+          loading="lazy"
+          decoding="async"
           onError={() => setImgError(true)}
           className="w-full h-full object-cover"
         />

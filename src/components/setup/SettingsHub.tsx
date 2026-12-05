@@ -324,9 +324,23 @@ export const SettingsHub: React.FC<SettingsHubProps> = React.memo(({
             </div>
           </div>
 
-                {/* Quick Summary Badges */}
-                <div className="flex items-center gap-2 flex-wrap">
-                </div>
+          {/* Quick Summary Badges */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl bg-canvas border border-border text-text-secondary inline-flex items-center gap-1.5 shadow-2xs">
+              {isCryptoCurrency(selectedCurrency) ? (
+                <CryptoIcon symbol={selectedCurrency} size="xs" />
+              ) : (
+                <CircleFlag country={selectedCurrency} size="xs" />
+              )}
+              <span>{selectedCurrency}</span>
+            </span>
+            <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl bg-canvas border border-border text-text-secondary shadow-2xs">
+              {strategies.length} {strategies.length === 1 ? 'Playbook' : 'Playbooks'}
+            </span>
+            <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl bg-canvas border border-border text-text-secondary shadow-2xs">
+              {allTrades.length} {allTrades.length === 1 ? 'Trade' : 'Trades'}
+            </span>
+          </div>
             </div>
 
               {/* 2-Column Institutional Settings Grid */}

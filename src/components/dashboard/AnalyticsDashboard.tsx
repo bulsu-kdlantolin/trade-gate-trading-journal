@@ -210,7 +210,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
             {/* 1. Net P&L */}
             <div className="card-glass rounded-2xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-text-muted mb-2">
-                <span className="text-[10px] uppercase font-bold tracking-wider">Net Realized P&L</span>
+                <span className="text-[11px] uppercase font-bold tracking-wider">Net Realized P&L</span>
                 {isNetPositive ? (
                   <TrendingUp className="w-4 h-4 text-trade-green-content" />
                 ) : (
@@ -229,7 +229,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
                     size="xs"
                   />
                 </p>
-                <p className="text-[10px] text-text-muted font-mono mt-0.5">
+                <p className="text-[11px] text-text-muted font-mono mt-0.5">
                   {metrics.netPnlR >= 0 ? '+' : ''}{metrics.netPnlR}R Total
                 </p>
               </div>
@@ -238,7 +238,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
             {/* 2. Win Rate */}
             <div className="card-glass rounded-2xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-text-muted mb-2">
-                <span className="text-[10px] uppercase font-bold tracking-wider">Win Rate</span>
+                <span className="text-[11px] uppercase font-bold tracking-wider">Win Rate</span>
                 <Target className="w-4 h-4 text-brand-content" />
               </div>
               <div>
@@ -248,7 +248,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
                 >
                   {metrics.winRate}%
                 </p>
-                <p className="text-[10px] text-text-muted font-mono mt-0.5">
+                <p className="text-[11px] text-text-muted font-mono mt-0.5">
                   {metrics.wins}W • {metrics.losses}L • {metrics.breakevens}BE
                 </p>
               </div>
@@ -257,14 +257,14 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
             {/* 3. Discipline Rate */}
             <div className="card-glass rounded-2xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-text-muted mb-2">
-                <span className="text-[10px] uppercase font-bold tracking-wider">Discipline Rate</span>
+                <span className="text-[11px] uppercase font-bold tracking-wider">Discipline Rate</span>
                 <ShieldCheck className="w-4 h-4 text-trade-green-content" />
               </div>
               <div>
                 <p className="text-xl font-extrabold font-mono tabular-nums text-trade-green-content">
                   {metrics.adherenceRate}%
                 </p>
-                <p className="text-[10px] text-text-muted mt-0.5">
+                <p className="text-[11px] text-text-muted mt-0.5">
                   Required rules met
                 </p>
               </div>
@@ -273,14 +273,14 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
             {/* 4. A+ Setup Win Rate */}
             <div className="card-glass rounded-2xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-text-muted mb-2">
-                <span className="text-[10px] uppercase font-bold tracking-wider">A+ Setup Win Rate</span>
+                <span className="text-[11px] uppercase font-bold tracking-wider">A+ Setup Win Rate</span>
                 <Sparkles className="w-4 h-4 text-brand-content" />
               </div>
               <div>
                   <p className="text-xl font-extrabold font-mono tabular-nums text-text-primary dark:text-brand-content">
                     {metrics.gradeAWinRate}%
                   </p>
-                  <p className="text-[10px] text-text-muted font-mono mt-0.5">
+                  <p className="text-[11px] text-text-muted font-mono mt-0.5">
                     {metrics.gradeATotal} Pristine Setups
                   </p>
               </div>
@@ -289,7 +289,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
             {/* 5. Profit Factor */}
             <div className="card-glass rounded-2xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-text-muted mb-2">
-                <span className="text-[10px] uppercase font-bold tracking-wider">Profit Factor</span>
+                <span className="text-[11px] uppercase font-bold tracking-wider">Profit Factor</span>
                 <Scale className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
@@ -305,7 +305,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
                 >
                   {metrics.profitFactor}
                 </p>
-                <p className="text-[10px] text-text-muted mt-0.5">
+                <p className="text-[11px] text-text-muted mt-0.5">
                   Gross Win / Gross Loss
                 </p>
               </div>
@@ -314,7 +314,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
             {/* 6. Active Spot Holdings Value */}
             <div className="card-glass rounded-2xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-text-muted mb-2">
-                <span className="text-[10px] uppercase font-bold tracking-wider">Active Spot Bags</span>
+                <span className="text-[11px] uppercase font-bold tracking-wider">Active Spot Bags</span>
                 <Coins className="w-4 h-4 text-brand-content" />
               </div>
               <div>
@@ -325,7 +325,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
                     size="xs"
                   />
                 </p>
-                <p className="text-[10px] text-text-muted font-mono mt-0.5">
+                <p className="text-[11px] text-text-muted font-mono mt-0.5">
                   {metrics.openTrades} Open Positions
                 </p>
               </div>
@@ -346,7 +346,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
                     Setup Grade Win Rates
                   </h4>
                 </div>
-                <span className="text-[10px] text-text-muted font-mono">Confidence Tier</span>
+                <span className="text-[11px] text-text-muted font-mono">Confidence Tier</span>
               </div>
 
               <div className="space-y-3">
@@ -390,7 +390,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
                     Session Performance
                   </h4>
                 </div>
-                <span className="text-[10px] text-text-muted font-mono">Liquidity Windows</span>
+                <span className="text-[11px] text-text-muted font-mono">Liquidity Windows</span>
               </div>
 
               <div className="space-y-3">
@@ -405,7 +405,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
                         />
                         <div>
                           <span className="font-bold text-text-primary block">{item.session}</span>
-                          <span className="text-[10px] text-text-muted font-mono">{item.total} trades logged</span>
+                          <span className="text-[11px] text-text-muted font-mono">{item.total} trades logged</span>
                         </div>
                       </div>
                       <div className="text-right font-mono tabular-nums">
@@ -417,7 +417,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
                             size="xs"
                           />
                         </span>
-                        <span className="text-[10px] text-text-muted">{item.winRate}% Win</span>
+                        <span className="text-[11px] text-text-muted">{item.winRate}% Win</span>
                       </div>
                     </div>
                   );
@@ -434,7 +434,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = React.memo(
                     Discipline Mistake Cost
                   </h4>
                 </div>
-                <span className="text-[10px] text-text-muted font-mono">Leak Audit</span>
+                <span className="text-[11px] text-text-muted font-mono">Leak Audit</span>
               </div>
 
               {mistakeBreakdown.length === 0 ? (

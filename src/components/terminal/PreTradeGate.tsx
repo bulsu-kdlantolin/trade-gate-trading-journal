@@ -537,6 +537,10 @@ export const PreTradeGate: React.FC<PreTradeGateProps> = React.memo(({
     });
   };
 
+  const handleClearValidationError = React.useCallback((field: string) => {
+    setValidationErrors((previous) => previous.filter((errorField) => errorField !== field));
+  }, []);
+
   // Submit Trade (with optional forceOverride for intentional rule violations)
   const executeLogTrade = async (forceOverride = false) => {
     if (!strategy) return;
@@ -1156,9 +1160,7 @@ export const PreTradeGate: React.FC<PreTradeGateProps> = React.memo(({
                     spotVenue={spotVenue}
                     setSpotVenue={setSpotVenue}
                     validationErrors={validationErrors}
-                    onClearValidationError={(field) => {
-                      setValidationErrors((previous) => previous.filter((errorField) => errorField !== field));
-                    }}
+                    onClearValidationError={handleClearValidationError}
                   />
                 </div>
               </div>
@@ -1379,6 +1381,8 @@ export const PreTradeGate: React.FC<PreTradeGateProps> = React.memo(({
                         <img
                           src={screenshotData}
                           alt="Chart Screenshot"
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-auto object-contain cursor-pointer"
                           onClick={() => setIsZoomModalOpen(true)}
                         />
@@ -1585,6 +1589,8 @@ export const PreTradeGate: React.FC<PreTradeGateProps> = React.memo(({
                   <img
                     src={screenshotData}
                     alt="Enlarged Chart Preview"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-auto max-h-[85vh] object-contain rounded-xl border border-white/20"
                   />
                   <button

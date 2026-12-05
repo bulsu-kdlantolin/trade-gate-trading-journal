@@ -219,6 +219,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({
         width={pixelSize}
         height={pixelSize}
         loading="lazy"
+        decoding="async"
         onError={() => setLoadStage('coincap')}
         className={`rounded-full shrink-0 object-cover inline-block align-middle ${sizeClass} ${className}`}
       />
@@ -235,6 +236,7 @@ export const CryptoIcon: React.FC<CryptoIconProps> = ({
         width={pixelSize}
         height={pixelSize}
         loading="lazy"
+        decoding="async"
         onError={() => setLoadStage('fallback')}
         className={`rounded-full shrink-0 object-cover inline-block align-middle ${sizeClass} ${className}`}
       />
