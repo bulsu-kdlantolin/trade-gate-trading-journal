@@ -14,6 +14,7 @@ import { storage } from './utils/storage';
 import { playTabSwitch, playCommandPaletteOpen } from './utils/audioTelemetry';
 import { LoadingScreen } from './components/common/LoadingScreen';
 import { useToast } from './context/ToastContext';
+import LandingPage from './components/landing/LandingPage';
 import {
   ShieldAlert,
   BookOpen,
@@ -62,7 +63,7 @@ const MOBILE_NAV_ITEMS: { key: TabKey; label: string; icon: React.FC<{ className
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
 
-export function App() {
+function TradeJournalApp() {
   const {
     strategies,
     activeStrategy,
@@ -468,4 +469,9 @@ export function App() {
     </div>
   );
 }
+export function App() {
+  if (window.location.pathname === '/') return <LandingPage />;
+  return <TradeJournalApp />;
+}
+
 export default App;

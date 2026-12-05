@@ -1,0 +1,25 @@
+[
+ {
+  "shape": "Workbench",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "hero": "Stage",
+  "nav": "edge-aligned wordmark and action",
+  "footer": "colophon",
+  "imagery": "actual product component",
+  "photos": [],
+  "entry": "try",
+  "fingerprint": "stage, split, rows, journal, colophon, amber",
+  "sections": [
+   "Hero",
+   "Gate rows",
+   "Journal views",
+   "Footer"
+  ],
+  "signature": "Pre-trade gate rendered from the app component",
+  "waived": [],
+  "prompt": "Landing page for TradeGate Crypto, matching the existing product design system.",
+  "date": "2026-12-05",
+  "mode": "build"
+ }
+]
