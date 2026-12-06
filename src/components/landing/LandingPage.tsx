@@ -1,14 +1,27 @@
-import React from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowDown, ArrowUpRight, BarChart3, BookOpen, ShieldCheck, Scale } from 'lucide-react';
 import { DEFAULT_CRYPTO_STRATEGIES } from '../../types/strategy';
 import { TradeGateLogo } from '../common/TradeGateLogo';
-import { PreTradeGate } from '../terminal/PreTradeGate';
 import './landing.css';
 
 const sampleStrategy = DEFAULT_CRYPTO_STRATEGIES[0];
+const ProductGatePreview = lazy(() =>
+  import('../terminal/PreTradeGate').then((module) => ({ default: module.PreTradeGate }))
+);
 
-const LandingPage: React.FC = () => (
-  <main className="landing">
+const LandingPage: React.FC = () => {
+  const [showProductPreview, setShowProductPreview] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 901px)');
+    const updatePreview = () => setShowProductPreview(query.matches);
+    updatePreview();
+    query.addEventListener('change', updatePreview);
+    return () => query.removeEventListener('change', updatePreview);
+  }, []);
+
+  return (
+    <div className="landing">
     <header className="landing-nav">
       <a className="landing-brand" href="/" aria-label="TradeGate home">
         <TradeGateLogo size="md" variant="full" showBadge={false} />
@@ -20,6 +33,7 @@ const LandingPage: React.FC = () => (
       <a className="landing-nav-action" href="/app">Open journal <ArrowUpRight aria-hidden="true" /></a>
     </header>
 
+    <main>
     <section className="landing-hero" aria-labelledby="hero-title">
       <div className="hero-copy">
         <h1 id="hero-title">Every trade starts at the gate.</h1>
@@ -30,24 +44,36 @@ const LandingPage: React.FC = () => (
         </div>
       </div>
 
-      <div className="hero-product" aria-label="Preview of the TradeGate pre-trade gate">
-        <div className="product-caption">
+      <figure className="hero-product">
+        <figcaption className="product-caption">
           <span>Pre-trade gate</span>
-          <span className="caption-state"><i aria-hidden="true" /> Waiting for your checks</span>
+          <span className="caption-state">Gate locked until required rules pass</span>
+        </figcaption>
+        <div
+          className="product-preview"
+          aria-hidden="true"
+          ref={(node) => { if (node) node.inert = true; }}
+        >
+          {showProductPreview && (
+            <Suspense fallback={null}>
+              <div className="preview-scale">
+                <ProductGatePreview
+                  strategy={sampleStrategy}
+                  liveBalance={sampleStrategy.accountBalance}
+                  onTradeLogged={async () => undefined}
+                  onNavigateToProfiles={() => undefined}
+                  isActive={false}
+                />
+              </div>
+            </Suspense>
+          )}
         </div>
-        <div className="product-preview">
-          <div className="preview-scale">
-            <PreTradeGate
-              strategy={sampleStrategy}
-              liveBalance={sampleStrategy.accountBalance}
-              onTradeLogged={async () => undefined}
-              onNavigateToProfiles={() => undefined}
-              isActive={false}
-            />
-          </div>
+        <div className="product-phone-summary">
+          <p>Review the setup rules and risk before recording an entry.</p>
         </div>
-      </div>
-      <p className="hero-note">A working view of the gate, using TradeGate’s starter playbook.</p>
+        <p className="sr-only">The starter gate shows strategy rules and risk sizing before a journal entry is recorded.</p>
+      </figure>
+      <p className="hero-note">A sample view of the gate using TradeGate’s starter playbook.</p>
     </section>
 
     <section className="gate-section" id="gate" aria-labelledby="gate-title">
@@ -80,11 +106,12 @@ const LandingPage: React.FC = () => (
         <p>Review trades by strategy through the ledger and analytics. Your journal stays in your browser.</p>
         <a className="landing-text-link" href="/app">Go to your journal <ArrowUpRight aria-hidden="true" /></a>
       </div>
-      <div className="journal-views" aria-label="Journal areas">
-        <div><BookOpen aria-hidden="true" /><span>Trade ledger</span><b>Entries, exits, notes</b></div>
-        <div><BarChart3 aria-hidden="true" /><span>Performance</span><b>Results by playbook</b></div>
-      </div>
+      <ul className="journal-views" aria-label="Journal areas">
+        <li><BookOpen aria-hidden="true" /><span>Trade ledger</span><b>Entries, exits, notes</b></li>
+        <li><BarChart3 aria-hidden="true" /><span>Performance</span><b>Results by playbook</b></li>
+      </ul>
     </section>
+    </main>
 
     <footer className="landing-footer">
       <a className="landing-brand" href="/" aria-label="TradeGate home">
@@ -93,7 +120,8 @@ const LandingPage: React.FC = () => (
       <p>Trade with a plan. Keep the record.</p>
       <a href="/app">Open the journal <ArrowUpRight aria-hidden="true" /></a>
     </footer>
-  </main>
-);
+    </div>
+  );
+};
 
 export default LandingPage;

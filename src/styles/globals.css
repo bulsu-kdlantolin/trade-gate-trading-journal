@@ -1,9 +1,13 @@
-@import "./tokens.css";
-@import "./base.css" layer(base);
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.route-loading {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  color: var(--tg-text-secondary);
+}
 
 @layer base {
   :root {
