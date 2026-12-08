@@ -19,6 +19,14 @@ import {
   Wallet,
 } from 'lucide-react';
 import { TradeGateLogo } from '../common/TradeGateLogo';
+import { AudioToggleButton } from '../layout/AudioToggleButton';
+import {
+  playCheckboxTick,
+  playGateLockSound,
+  playGateUnlockSound,
+  playMicroTick,
+  playTabSwitch,
+} from '../../utils/audioTelemetry';
 import './landing.css';
 
 const gateRules = [
@@ -56,7 +64,7 @@ const sampleTrades = [
 const gradeRows = [
   { grade: 'A+', rate: 74, tone: 'positive' },
   { grade: 'A', rate: 61, tone: 'positive' },
-  { grade: 'B', rate: 48, tone: 'warning' },
+  { grade: 'B', rate: 48, tone: 'grade-b-tone' },
   { grade: 'C', rate: 22, tone: 'negative' },
 ];
 
@@ -88,12 +96,21 @@ const LandingPage: React.FC = () => {
   const activeStepDescription = steps[activeStep].description;
 
   const toggleRule = (id: string) => {
-    setCheckedRules((current) => current.includes(id)
-      ? current.filter((ruleId) => ruleId !== id)
-      : [...current, id]);
+    const wasChecked = checkedRules.includes(id);
+    const nextCheckedRules = wasChecked
+      ? checkedRules.filter((ruleId) => ruleId !== id)
+      : [...checkedRules, id];
+    const wasGateOpen = gateRules.every((rule) => !rule.required || checkedRules.includes(rule.id));
+    const isGateOpen = gateRules.every((rule) => !rule.required || nextCheckedRules.includes(rule.id));
+
+    playCheckboxTick(!wasChecked);
+    if (!wasGateOpen && isGateOpen) playGateUnlockSound();
+    if (wasGateOpen && !isGateOpen) playGateLockSound();
+    setCheckedRules(nextCheckedRules);
   };
 
   const goToSizing = () => {
+    playTabSwitch();
     document.getElementById('risk-engine')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setActiveStep(1);
   };
@@ -110,18 +127,18 @@ const LandingPage: React.FC = () => {
           <a href="#analytics">Analytics</a>
           <a href="#local-first">Local-First</a>
         </nav>
-        <a className="landing-nav-action" href="/app">Open Journal <ArrowUpRight aria-hidden="true" /></a>
+        <a className="landing-nav-action" href="/app" onClick={playMicroTick}>Open Journal <ArrowUpRight aria-hidden="true" /></a>
       </header>
 
       <main>
-        <section className="landing-hero" aria-labelledby="hero-title">
+        <section className="landing-hero animate-view-fade" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="hero-eyebrow"><span />Pre-trade discipline <b>·</b> Perps &amp; spot</p>
             <h1 id="hero-title">Every trade starts at the gate.</h1>
             <p className="hero-subtitle">Enforce your strategy rules before you risk capital. Size positions with precision, grade every setup, and audit the exact cost of breaking discipline—100% local in your browser.</p>
             <div className="hero-actions">
-              <a className="landing-button" href="/app">Open the journal <ArrowUpRight aria-hidden="true" /></a>
-              <a className="landing-ghost-button" href="#gate">Test the gate <ArrowDown aria-hidden="true" /></a>
+              <a className="landing-button" href="/app" onClick={playMicroTick}>Open the journal <ArrowUpRight aria-hidden="true" /></a>
+              <a className="landing-ghost-button" href="#gate" onClick={playMicroTick}>Test the gate <ArrowDown aria-hidden="true" /></a>
             </div>
             <div className="trust-line" aria-label="No account required. Stored locally in your browser. Export JSON and CSV anytime.">
               <span>No account required</span><i />
@@ -139,12 +156,12 @@ const LandingPage: React.FC = () => {
                   <span className="demo-subline">Pre-trade discipline gate <b>·</b> <strong>PERPS</strong></span>
                 </div>
               </div>
-              <div className={`grade-pill grade-${grade.toLowerCase().replace('+', 'plus')}`} aria-live="polite">
+              <div key={grade} className={`grade-pill grade-${grade.toLowerCase().replace('+', 'plus')} animate-badge-pop`} aria-live="polite">
                 <span>{grade}</span><small>Setup</small>
               </div>
             </header>
 
-            <div className={`gate-status ${isGateOpen ? 'is-open' : 'is-locked'}`} role="status" aria-live="polite">
+            <div className={`gate-status ${isGateOpen ? 'is-open animate-gate-unlock' : 'is-locked'}`} role="status" aria-live="polite">
               <span className="status-icon">{isGateOpen ? <Check aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}</span>
               <div className="status-copy">
                 <strong>{isGateOpen ? 'Gate Cleared & Unlocked' : 'Gate Locked — Verification Required'}</strong>
@@ -164,7 +181,7 @@ const LandingPage: React.FC = () => {
                     aria-pressed={checked}
                     onClick={() => toggleRule(rule.id)}
                   >
-                    <span className={`rule-check ${checked ? 'checked' : ''}`} aria-hidden="true">{checked && <Check />}</span>
+                    <span className={`rule-check ${checked ? 'checked' : ''}`} aria-hidden="true">{checked && <Check className="animate-check-pop" />}</span>
                     <span className="rule-main"><small>{rule.category}</small><strong>{rule.label}</strong></span>
                     <span className={`rule-weight ${rule.required ? 'required' : 'points'}`}>{rule.required ? 'Required' : `+${rule.points} pts`}</span>
                   </button>
@@ -195,7 +212,10 @@ const LandingPage: React.FC = () => {
                     className={`workflow-step ${activeStep === index ? 'active' : ''}`}
                     key={step.title}
                     aria-pressed={activeStep === index}
-                    onClick={() => setActiveStep(index)}
+                    onClick={() => {
+                      if (activeStep !== index) playTabSwitch();
+                      setActiveStep(index);
+                    }}
                   >
                     <span className="step-number">0{index + 1}</span>
                     <span className="step-icon"><Icon aria-hidden="true" /></span>
@@ -335,7 +355,7 @@ const LandingPage: React.FC = () => {
             <p className="eyebrow">TradeGate Crypto</p>
             <h2 id="closing-title">Trade with a plan.<br />Keep the record.</h2>
             <p className="closing-copy">Open your workspace in the browser with the starter ICT playbook ready to explore.</p>
-            <a className="landing-button" href="/app">Open the journal <ArrowUpRight aria-hidden="true" /></a>
+            <a className="landing-button" href="/app" onClick={playMicroTick}>Open the journal <ArrowUpRight aria-hidden="true" /></a>
           </div>
         </section>
       </main>
@@ -343,7 +363,8 @@ const LandingPage: React.FC = () => {
       <footer className="landing-footer">
         <a className="footer-brand" href="/" aria-label="TradeGate home"><TradeGateLogo size="sm" variant="mark-only" /><strong>TG <span>TradeGate</span> <i>CRYPTO</i></strong></a>
         <p>Local-first trading discipline &amp; ledger.</p>
-        <a href="/app">Open journal <ArrowUpRight aria-hidden="true" /></a>
+        <span className="landing-audio-control"><AudioToggleButton /></span>
+        <a href="/app" onClick={playMicroTick}>Open journal <ArrowUpRight aria-hidden="true" /></a>
       </footer>
     </div>
   );
