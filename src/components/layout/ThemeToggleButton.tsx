@@ -24,6 +24,14 @@ export const ThemeToggleButton: React.FC = () => {
     if (isTransitioningRef.current) return;
     playMicroTick();
 
+    // Keep the theme state change immediate when the user asks for reduced motion.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setParticles([]);
+      setShowShockwave(false);
+      toggleTheme();
+      return;
+    }
+
     // Determine the exact origin coordinates from the button center
     const rect = buttonRef.current?.getBoundingClientRect();
     const x = rect ? rect.left + rect.width / 2 : event.clientX || window.innerWidth / 2;
@@ -61,8 +69,7 @@ setTimeout(() => {
   setShowShockwave(false);
 }, 1300);
 
-// Check for View Transitions API and reduced-motion user preference
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Check for View Transitions API support
 const doc = document as unknown as {
   startViewTransition?: (cb: () => void) => {
     ready: Promise<void>;
@@ -70,7 +77,7 @@ const doc = document as unknown as {
   };
 };
 
-if (typeof doc.startViewTransition !== 'function' || prefersReducedMotion) {
+if (typeof doc.startViewTransition !== 'function') {
   toggleTheme();
   return;
 }

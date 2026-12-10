@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowDownRight,
-  ArrowRight,
   ArrowUpRight,
   BarChart3,
   Check,
@@ -11,17 +10,19 @@ import {
   CircleDollarSign,
   Database,
   Gauge,
-  LockKeyhole,
   ShieldCheck,
   SlidersHorizontal,
   Target,
   TrendingUp,
-  Wallet,
 } from 'lucide-react';
 import { TradeGateLogo } from '../common/TradeGateLogo';
 import { AudioToggleButton } from '../layout/AudioToggleButton';
+import { ThemeToggleButton } from '../layout/ThemeToggleButton';
+import { PreTradeChecklistPanel } from '../terminal/PreTradeChecklistPanel';
+import { DEFAULT_CRYPTO_STRATEGIES } from '../../types/strategy';
 import {
   playCheckboxTick,
+  playDangerAction,
   playGateLockSound,
   playGateUnlockSound,
   playMicroTick,
@@ -29,13 +30,7 @@ import {
 } from '../../utils/audioTelemetry';
 import './landing.css';
 
-const gateRules = [
-  { id: 'bias', category: 'HTF Bias', label: 'HTF Liquidity Swept (Daily / 4H)', required: true, points: 0 },
-  { id: 'mss', category: 'Execution', label: '15m MSS with Displacement', required: true, points: 0 },
-  { id: 'fvg', category: 'Execution', label: '5m FVG / OTE 0.62–0.79 Fib Retest', required: false, points: 2 },
-  { id: 'cvd', category: 'Market Context', label: 'CVD / Funding Rate Alignment', required: false, points: 2 },
-  { id: 'target', category: 'Risk', label: 'Minimum 2.0R Target Cleared', required: false, points: 2 },
-];
+const demoStrategy = DEFAULT_CRYPTO_STRATEGIES[0];
 
 const steps = [
   {
@@ -82,41 +77,63 @@ const leaks = [
 ];
 
 const LandingPage: React.FC = () => {
-  const [checkedRules, setCheckedRules] = useState<string[]>([]);
+  const [checkedRules, setCheckedRules] = useState<Record<string, boolean>>({});
   const [activeStep, setActiveStep] = useState(1);
 
-  const mandatoryTotal = gateRules.filter((rule) => rule.required).length;
-  const mandatoryCleared = gateRules.filter((rule) => rule.required && checkedRules.includes(rule.id)).length;
-  const confluenceScore = gateRules
-    .filter((rule) => !rule.required && checkedRules.includes(rule.id))
-    .reduce((score, rule) => score + rule.points, 0);
-  const isGateOpen = mandatoryCleared === mandatoryTotal;
-  const grade = confluenceScore >= 6 ? 'A+' : confluenceScore >= 4 ? 'A' : confluenceScore >= 2 ? 'B' : 'C';
+  const mandatoryRules = demoStrategy.rules.filter((rule) => rule.type === 'Mandatory');
+  const uncheckedMandatoryRules = mandatoryRules.filter((rule) => !checkedRules[rule.id]).map((rule) => rule.label);
+  const mandatoryTotal = mandatoryRules.length;
+  const mandatoryCleared = mandatoryTotal - uncheckedMandatoryRules.length;
+  const isGateOpen = uncheckedMandatoryRules.length === 0;
+  const confluenceScore = demoStrategy.rules
+    .filter((rule) => rule.type === 'Confluence' && checkedRules[rule.id])
+    .reduce((score, rule) => score + rule.weight, 0);
+  const maxConfluenceScore = demoStrategy.rules
+    .filter((rule) => rule.type === 'Confluence')
+    .reduce((score, rule) => score + rule.weight, 0);
+  const grade = !isGateOpen
+    ? 'C'
+    : confluenceScore >= demoStrategy.minConfluenceForGradeA
+      ? 'A+'
+      : confluenceScore >= demoStrategy.minConfluenceForGradeB
+        ? 'A'
+        : 'B';
+  const allRulesChecked = demoStrategy.rules.every((rule) => !!checkedRules[rule.id]);
 
   const activeStepDescription = steps[activeStep].description;
 
   const toggleRule = (id: string) => {
-    const wasChecked = checkedRules.includes(id);
-    const nextCheckedRules = wasChecked
-      ? checkedRules.filter((ruleId) => ruleId !== id)
-      : [...checkedRules, id];
-    const wasGateOpen = gateRules.every((rule) => !rule.required || checkedRules.includes(rule.id));
-    const isGateOpen = gateRules.every((rule) => !rule.required || nextCheckedRules.includes(rule.id));
+    const wasChecked = !!checkedRules[id];
+    const nextCheckedRules = { ...checkedRules, [id]: !wasChecked };
+    const wasGateOpen = mandatoryRules.every((rule) => !!checkedRules[rule.id]);
+    const willGateOpen = mandatoryRules.every((rule) => !!nextCheckedRules[rule.id]);
 
-    playCheckboxTick(!wasChecked);
-    if (!wasGateOpen && isGateOpen) playGateUnlockSound();
-    if (wasGateOpen && !isGateOpen) playGateLockSound();
+    playCheckboxTick();
+    if (!wasGateOpen && willGateOpen) playGateUnlockSound();
+    if (wasGateOpen && !willGateOpen) playGateLockSound();
     setCheckedRules(nextCheckedRules);
+  };
+
+  const toggleAllRules = () => {
+    if (allRulesChecked) {
+      playDangerAction();
+      setCheckedRules({});
+      return;
+    }
+
+    playGateUnlockSound();
+    setCheckedRules(Object.fromEntries(demoStrategy.rules.map((rule) => [rule.id, true])));
   };
 
   const goToSizing = () => {
     playTabSwitch();
-    document.getElementById('risk-engine')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    document.getElementById('risk-engine')?.scrollIntoView({ behavior, block: 'start' });
     setActiveStep(1);
   };
 
   return (
-    <div className="landing">
+    <div className="landing" role="region" aria-label="TradeGate landing page" tabIndex={0}>
       <header className="landing-nav">
         <a className="landing-brand" href="/" aria-label="TradeGate home">
           <TradeGateLogo size="md" variant="full" showBadge />
@@ -127,72 +144,45 @@ const LandingPage: React.FC = () => {
           <a href="#analytics">Analytics</a>
           <a href="#local-first">Local-First</a>
         </nav>
-        <a className="landing-nav-action" href="/app" onClick={playMicroTick}>Open Journal <ArrowUpRight aria-hidden="true" /></a>
+        <div className="landing-nav-controls" role="group" aria-label="Display and sound settings">
+          <AudioToggleButton />
+          <ThemeToggleButton />
+        </div>
       </header>
 
       <main>
         <section className="landing-hero animate-view-fade" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="hero-eyebrow"><span />Pre-trade discipline <b>·</b> Perps &amp; spot</p>
             <h1 id="hero-title">Every trade starts at the gate.</h1>
             <p className="hero-subtitle">Enforce your strategy rules before you risk capital. Size positions with precision, grade every setup, and audit the exact cost of breaking discipline—100% local in your browser.</p>
             <div className="hero-actions">
               <a className="landing-button" href="/app" onClick={playMicroTick}>Open the journal <ArrowUpRight aria-hidden="true" /></a>
               <a className="landing-ghost-button" href="#gate" onClick={playMicroTick}>Test the gate <ArrowDown aria-hidden="true" /></a>
             </div>
-            <div className="trust-line" aria-label="No account required. Stored locally in your browser. Export JSON and CSV anytime.">
-              <span>No account required</span><i />
-              <span>Stored locally</span><i />
-              <span>Export JSON / CSV</span>
+            <div className="trust-line" role="list" aria-label="Privacy and export features">
+              <span role="listitem">No account required</span><i aria-hidden="true" />
+              <span role="listitem">Stored locally</span><i aria-hidden="true" />
+              <span role="listitem">Export JSON / CSV</span>
             </div>
           </div>
 
-          <section className="gate-demo panel" id="gate" aria-labelledby="gate-demo-title">
-            <header className="demo-header">
-              <div className="demo-title-wrap">
-                <span className="demo-symbol" aria-hidden="true">ICT</span>
-                <div>
-                  <h2 id="gate-demo-title">ICT Silver Bullet &amp; Session Liquidity</h2>
-                  <span className="demo-subline">Pre-trade discipline gate <b>·</b> <strong>PERPS</strong></span>
-                </div>
-              </div>
-              <div key={grade} className={`grade-pill grade-${grade.toLowerCase().replace('+', 'plus')} animate-badge-pop`} aria-live="polite">
-                <span>{grade}</span><small>Setup</small>
-              </div>
-            </header>
-
-            <div className={`gate-status ${isGateOpen ? 'is-open animate-gate-unlock' : 'is-locked'}`} role="status" aria-live="polite">
-              <span className="status-icon">{isGateOpen ? <Check aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}</span>
-              <div className="status-copy">
-                <strong>{isGateOpen ? 'Gate Cleared & Unlocked' : 'Gate Locked — Verification Required'}</strong>
-                <span>{mandatoryCleared}/{mandatoryTotal} mandatory cleared</span>
-              </div>
-              <div className="confluence-readout"><small>Confluence</small><strong>{confluenceScore}<i>/6 pts</i></strong></div>
-            </div>
-
-            <div className="rule-list" aria-label="Interactive sample checklist">
-              {gateRules.map((rule) => {
-                const checked = checkedRules.includes(rule.id);
-                return (
-                  <button
-                    className={`rule-row ${checked ? 'is-checked' : ''}`}
-                    type="button"
-                    key={rule.id}
-                    aria-pressed={checked}
-                    onClick={() => toggleRule(rule.id)}
-                  >
-                    <span className={`rule-check ${checked ? 'checked' : ''}`} aria-hidden="true">{checked && <Check className="animate-check-pop" />}</span>
-                    <span className="rule-main"><small>{rule.category}</small><strong>{rule.label}</strong></span>
-                    <span className={`rule-weight ${rule.required ? 'required' : 'points'}`}>{rule.required ? 'Required' : `+${rule.points} pts`}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <button className="gate-proceed" type="button" disabled={!isGateOpen} onClick={goToSizing}>
-              <span>{isGateOpen ? 'Proceed to Execution Sizing' : 'Complete required checks to proceed'}</span>
-              <ArrowRight aria-hidden="true" />
-            </button>
+          <section className="gate-demo" id="gate" aria-label="Interactive sample pre-trade discipline gate">
+            <PreTradeChecklistPanel
+              strategy={demoStrategy}
+              checkedRules={checkedRules}
+              mandatoryPassed={isGateOpen}
+              totalMandatoryCount={mandatoryTotal}
+              checkedMandatoryCount={mandatoryCleared}
+              uncheckedMandatoryRules={uncheckedMandatoryRules}
+              confluenceScore={confluenceScore}
+              maxConfluenceScore={maxConfluenceScore}
+              setupGrade={grade}
+              allRulesChecked={allRulesChecked}
+              onToggleRule={toggleRule}
+              onToggleAllRules={toggleAllRules}
+              onUnlock={goToSizing}
+              preview
+            />
             <p className="demo-disclaimer">Interactive sample · your actual rules are yours to configure</p>
           </section>
         </section>
@@ -203,7 +193,7 @@ const LandingPage: React.FC = () => {
             <p>TradeGate puts your own invalidation checklist in front of the order log, then calculates position sizing before you execute.</p>
           </div>
           <div className="workflow-grid">
-            <div className="step-list" aria-label="TradeGate workflow">
+            <div className="step-list" role="group" aria-label="TradeGate workflow">
               {steps.map((step, index) => {
                 const Icon = step.icon;
                 return (
@@ -229,7 +219,7 @@ const LandingPage: React.FC = () => {
             <section className="sizing-card panel" aria-labelledby="sizing-title">
               <div className="sizing-topline">
                 <div>
-                  <span className="eyebrow">Execution sizing <b>·</b> Sample</span>
+                  <span className="sample-tag">Sample</span>
                   <h3 id="sizing-title">Position sizing</h3>
                 </div>
                 <span className="mode-chip">PERP</span>
@@ -246,10 +236,10 @@ const LandingPage: React.FC = () => {
                 <span className="control-chip">20× <SlidersHorizontal aria-hidden="true" /></span>
               </div>
               <div className="input-grid">
-                <div className="sample-input"><label>Entry</label><strong>46,100.00</strong></div>
-                <div className="sample-input"><label>Stop loss</label><strong>45,640.00</strong></div>
-                <div className="sample-input"><label>Take profit</label><strong>47,250.00</strong></div>
-                <div className="sample-input"><label>Risk</label><strong>1.00%</strong></div>
+                <div className="sample-input"><span>Entry</span><strong>46,100.00</strong></div>
+                <div className="sample-input"><span>Stop loss</span><strong>45,640.00</strong></div>
+                <div className="sample-input"><span>Take profit</span><strong>47,250.00</strong></div>
+                <div className="sample-input"><span>Risk</span><strong>1.00%</strong></div>
               </div>
               <div className="telemetry-grid">
                 <div><span>Margin required</span><strong>204.47 <i>USDT</i></strong></div>
@@ -265,14 +255,14 @@ const LandingPage: React.FC = () => {
 
         <section className="analytics-section section-shell" id="analytics" aria-labelledby="analytics-title">
           <div className="section-heading analytics-heading">
-            <div><span className="eyebrow">Performance &amp; leak audit</span><h2 id="analytics-title">Read the record behind the result.</h2></div>
+            <div><h2 id="analytics-title">Read the record behind the result.</h2></div>
             <p>Filter performance by strategy profile, setup grade, session killzone, and discipline errors.</p>
           </div>
 
           <div className="analytics-grid">
             <section className="ledger-card panel" aria-labelledby="ledger-title">
               <div className="card-heading">
-                <div><span className="eyebrow">Trade history</span><h3 id="ledger-title">Execution ledger</h3></div>
+                <h3 id="ledger-title">Execution ledger</h3>
                 <span className="sample-tag">Illustrative sample</span>
               </div>
               <div className="ledger-table-wrap">
@@ -298,7 +288,7 @@ const LandingPage: React.FC = () => {
 
             <section className="grade-session-card panel" aria-label="Sample setup grade and session performance">
               <div className="mini-analytics">
-                <div className="card-heading compact-heading"><div><span className="eyebrow">Confidence tiers</span><h3>Setup grade win rates</h3></div></div>
+                <div className="card-heading compact-heading"><h3>Setup grade win rates</h3></div>
                 <div className="grade-bars">
                   {gradeRows.map((row) => <div className="grade-bar-row" key={row.grade}>
                     <strong className={`grade-text ${row.tone}`}>{row.grade}</strong><span className="bar-track"><i className={row.tone} style={{ width: `${row.rate}%` }} /></span><b className="mono">{row.rate}%</b>
@@ -306,7 +296,7 @@ const LandingPage: React.FC = () => {
                 </div>
               </div>
               <div className="mini-analytics session-performance">
-                <div className="card-heading compact-heading"><div><span className="eyebrow">Liquidity windows</span><h3>Session performance</h3></div></div>
+                <div className="card-heading compact-heading"><h3>Session performance</h3></div>
                 <div className="session-list">
                   {sessionRows.map((row) => <div key={row.session}><span>{row.session}</span><strong className={`mono ${row.tone}`}>{row.result}</strong></div>)}
                 </div>
@@ -316,7 +306,7 @@ const LandingPage: React.FC = () => {
 
             <section className="leak-card panel" aria-labelledby="leak-title">
               <div className="card-heading">
-                <div><span className="eyebrow">Discipline audit</span><h3 id="leak-title">Where the plan broke</h3></div>
+                <h3 id="leak-title">Where the plan broke</h3>
                 <span className="leak-mark"><ArrowDownRight aria-hidden="true" /></span>
               </div>
               <p className="leak-intro">Make the cost of unforced errors visible.</p>
@@ -331,7 +321,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         <section className="local-section section-shell" id="local-first" aria-label="Strategy profiles and local-first features">
-          <div className="local-intro"><span className="eyebrow">Built around your process</span><h2>One workspace.<br />Your rules.</h2></div>
+          <div className="local-intro"><h2>One workspace.<br />Your rules.</h2></div>
           <div className="local-pillar">
             <Target aria-hidden="true" />
             <h3>Isolated strategy profiles</h3>
@@ -351,8 +341,6 @@ const LandingPage: React.FC = () => {
 
         <section className="closing-section section-shell" aria-labelledby="closing-title">
           <div className="closing-banner">
-            <span className="closing-mark"><Wallet aria-hidden="true" /></span>
-            <p className="eyebrow">TradeGate Crypto</p>
             <h2 id="closing-title">Trade with a plan.<br />Keep the record.</h2>
             <p className="closing-copy">Open your workspace in the browser with the starter ICT playbook ready to explore.</p>
             <a className="landing-button" href="/app" onClick={playMicroTick}>Open the journal <ArrowUpRight aria-hidden="true" /></a>
@@ -363,7 +351,6 @@ const LandingPage: React.FC = () => {
       <footer className="landing-footer">
         <a className="footer-brand" href="/" aria-label="TradeGate home"><TradeGateLogo size="sm" variant="mark-only" /><strong>TG <span>TradeGate</span> <i>CRYPTO</i></strong></a>
         <p>Local-first trading discipline &amp; ledger.</p>
-        <span className="landing-audio-control"><AudioToggleButton /></span>
         <a href="/app" onClick={playMicroTick}>Open journal <ArrowUpRight aria-hidden="true" /></a>
       </footer>
     </div>
