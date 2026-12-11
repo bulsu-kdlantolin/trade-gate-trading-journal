@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowDown,
   ArrowDownRight,
   ArrowUpRight,
   BarChart3,
@@ -20,6 +19,8 @@ import { AudioToggleButton } from '../layout/AudioToggleButton';
 import { ThemeToggleButton } from '../layout/ThemeToggleButton';
 import { PreTradeChecklistPanel } from '../terminal/PreTradeChecklistPanel';
 import { DEFAULT_CRYPTO_STRATEGIES } from '../../types/strategy';
+import { CryptoIcon } from '../common/CryptoIcon';
+import { calculateFuturesMetrics } from '../../utils/cryptoMath';
 import {
   playCheckboxTick,
   playDangerAction,
@@ -31,6 +32,11 @@ import {
 import './landing.css';
 
 const demoStrategy = DEFAULT_CRYPTO_STRATEGIES[0];
+const demoAccountBalance = 10000;
+const formatMoney = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 const steps = [
   {
@@ -79,6 +85,101 @@ const leaks = [
 const LandingPage: React.FC = () => {
   const [checkedRules, setCheckedRules] = useState<Record<string, boolean>>({});
   const [activeStep, setActiveStep] = useState(1);
+  const [activeNavSection, setActiveNavSection] = useState('gate');
+  const [direction, setDirection] = useState<'Long' | 'Short'>('Long');
+  const [entryPrice, setEntryPrice] = useState('46100');
+  const [stopLossPrice, setStopLossPrice] = useState('45640');
+  const [takeProfitPrice, setTakeProfitPrice] = useState('47250');
+  const [riskPercentage, setRiskPercentage] = useState('1');
+  const [leverage, setLeverage] = useState('20');
+
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.landing');
+    const revealTargets = root?.querySelectorAll<HTMLElement>('[data-reveal]');
+
+    if (
+      !root ||
+      !revealTargets?.length ||
+      !('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        observer.unobserve(entry.target);
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -6% 0px',
+    });
+
+    revealTargets.forEach((target) => observer.observe(target));
+    root.classList.add('landing-reveal-ready');
+
+    return () => {
+      observer.disconnect();
+      root.classList.remove('landing-reveal-ready');
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.landing');
+    const nav = root?.querySelector<HTMLElement>('.landing-nav');
+    if (!root || !nav) return;
+
+    const sectionIds = ['gate', 'risk-engine', 'analytics', 'local-first'];
+    let frame = 0;
+
+    const updateActiveSection = () => {
+      frame = 0;
+      const activationLine = nav.getBoundingClientRect().bottom + 36;
+      let currentSection = sectionIds[0];
+
+      sectionIds.forEach((id) => {
+        const section = root.querySelector<HTMLElement>(`#${id}`);
+        if (section && section.getBoundingClientRect().top <= activationLine) {
+          currentSection = id;
+        }
+      });
+
+      setActiveNavSection((previousSection) => previousSection === currentSection ? previousSection : currentSection);
+    };
+
+    const scheduleUpdate = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    root.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    updateActiveSection();
+
+    return () => {
+      root.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const riskMetrics = calculateFuturesMetrics({
+    accountBalance: demoAccountBalance,
+    riskPercentage: Number(riskPercentage) || 0,
+    entryPrice: Number(entryPrice) || 0,
+    stopLossPrice: Number(stopLossPrice) || 0,
+    takeProfitPrice: Number(takeProfitPrice) || 0,
+    leverage: Number(leverage) || 1,
+    direction,
+    marginType: 'Cross',
+  });
+  const entryValue = Number(entryPrice) || 0;
+  const targetValue = Number(takeProfitPrice) || 0;
+  const targetIsAligned = direction === 'Long' ? targetValue > entryValue : targetValue < entryValue;
+  const isSizingValid = riskMetrics.isValid && targetIsAligned;
+  const sizingError = riskMetrics.isValid
+    ? `Take profit must be ${direction === 'Long' ? 'above' : 'below'} entry for a ${direction.toLowerCase()} setup.`
+    : riskMetrics.errorMessage;
 
   const mandatoryRules = demoStrategy.rules.filter((rule) => rule.type === 'Mandatory');
   const uncheckedMandatoryRules = mandatoryRules.filter((rule) => !checkedRules[rule.id]).map((rule) => rule.label);
@@ -132,6 +233,18 @@ const LandingPage: React.FC = () => {
     setActiveStep(1);
   };
 
+  const toggleDirection = () => {
+    const entry = entryValue;
+    const stopDistance = Math.abs(entry - (Number(stopLossPrice) || 0)) || 460;
+    const targetDistance = Math.abs((Number(takeProfitPrice) || 0) - entry) || 1150;
+    const nextDirection = direction === 'Long' ? 'Short' : 'Long';
+
+    setDirection(nextDirection);
+    setStopLossPrice((entry + (nextDirection === 'Long' ? -stopDistance : stopDistance)).toFixed(2));
+    setTakeProfitPrice((entry + (nextDirection === 'Long' ? targetDistance : -targetDistance)).toFixed(2));
+    playTabSwitch();
+  };
+
   return (
     <div className="landing" role="region" aria-label="TradeGate landing page" tabIndex={0}>
       <header className="landing-nav">
@@ -139,10 +252,10 @@ const LandingPage: React.FC = () => {
           <TradeGateLogo size="md" variant="full" showBadge />
         </a>
         <nav aria-label="Main navigation" className="landing-links">
-          <a href="#gate">The Gate</a>
-          <a href="#risk-engine">Risk Engine</a>
-          <a href="#analytics">Analytics</a>
-          <a href="#local-first">Local-First</a>
+          <a href="#gate" aria-current={activeNavSection === 'gate' ? 'location' : undefined}>The Gate</a>
+          <a href="#risk-engine" aria-current={activeNavSection === 'risk-engine' ? 'location' : undefined}>Risk Engine</a>
+          <a href="#analytics" aria-current={activeNavSection === 'analytics' ? 'location' : undefined}>Analytics</a>
+          <a href="#local-first" aria-current={activeNavSection === 'local-first' ? 'location' : undefined}>Local-First</a>
         </nav>
         <div className="landing-nav-controls" role="group" aria-label="Display and sound settings">
           <AudioToggleButton />
@@ -151,13 +264,12 @@ const LandingPage: React.FC = () => {
       </header>
 
       <main>
-        <section className="landing-hero animate-view-fade" aria-labelledby="hero-title">
-          <div className="hero-copy">
+        <section className="landing-hero" aria-labelledby="hero-title">
+          <div className="hero-copy" data-reveal="rise">
             <h1 id="hero-title">Every trade starts at the gate.</h1>
             <p className="hero-subtitle">Enforce your strategy rules before you risk capital. Size positions with precision, grade every setup, and audit the exact cost of breaking discipline—100% local in your browser.</p>
             <div className="hero-actions">
               <a className="landing-button" href="/app" onClick={playMicroTick}>Open the journal <ArrowUpRight aria-hidden="true" /></a>
-              <a className="landing-ghost-button" href="#gate" onClick={playMicroTick}>Test the gate <ArrowDown aria-hidden="true" /></a>
             </div>
             <div className="trust-line" role="list" aria-label="Privacy and export features">
               <span role="listitem">No account required</span><i aria-hidden="true" />
@@ -166,7 +278,7 @@ const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <section className="gate-demo" id="gate" aria-label="Interactive sample pre-trade discipline gate">
+          <section className="gate-demo" id="gate" aria-label="Interactive sample pre-trade discipline gate" data-reveal="rise" data-reveal-delay="1">
             <PreTradeChecklistPanel
               strategy={demoStrategy}
               checkedRules={checkedRules}
@@ -188,7 +300,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         <section className="workflow-section section-shell" id="risk-engine" aria-labelledby="workflow-title">
-          <div className="section-heading split-heading">
+          <div className="section-heading split-heading" data-reveal="rise">
             <h2 id="workflow-title">An entry has to earn its place.</h2>
             <p>TradeGate puts your own invalidation checklist in front of the order log, then calculates position sizing before you execute.</p>
           </div>
@@ -200,6 +312,8 @@ const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     className={`workflow-step ${activeStep === index ? 'active' : ''}`}
+                    data-reveal="rise"
+                    data-reveal-delay={index}
                     key={step.title}
                     aria-pressed={activeStep === index}
                     onClick={() => {
@@ -216,7 +330,7 @@ const LandingPage: React.FC = () => {
               })}
             </div>
 
-            <section className="sizing-card panel" aria-labelledby="sizing-title">
+            <section className="sizing-card panel" aria-labelledby="sizing-title" data-reveal="rise" data-reveal-delay="2">
               <div className="sizing-topline">
                 <div>
                   <span className="sample-tag">Sample</span>
@@ -226,41 +340,77 @@ const LandingPage: React.FC = () => {
               </div>
               <p className="sizing-context">{activeStepDescription}</p>
               <div className="pair-line">
-                <div className="coin-mark">BTC</div>
+                <CryptoIcon symbol="BTC" size="lg" className="shrink-0" />
                 <div className="pair-name"><strong>BTCUSDT.P</strong><span>Bitcoin / Tether</span></div>
-                <strong className="pair-price">$46,100.00</strong>
+                <strong className="pair-price">${formatMoney.format(Number(entryPrice) || 0)}</strong>
               </div>
               <div className="position-controls">
-                <span className="direction-chip"><TrendingUp aria-hidden="true" /> Long</span>
-                <span className="control-chip">Cross <ChevronRight aria-hidden="true" /></span>
-                <span className="control-chip">20× <SlidersHorizontal aria-hidden="true" /></span>
+                <button
+                  className={`direction-chip ${direction === 'Long' ? 'is-long' : 'is-short'}`}
+                  type="button"
+                  onClick={toggleDirection}
+                  aria-pressed={direction === 'Long'}
+                  aria-label={`Switch to ${direction === 'Long' ? 'Short' : 'Long'}`}
+                >
+                  {direction === 'Long' ? <TrendingUp aria-hidden="true" /> : <ArrowDownRight aria-hidden="true" />}
+                  {direction}
+                </button>
+                <span className="control-chip">Cross Margin</span>
+                <label className="control-chip leverage-chip">
+                  <span className="sr-only">Leverage</span>
+                  <select
+                    aria-label="Leverage"
+                    value={leverage}
+                    onChange={(event) => {
+                      playMicroTick();
+                      setLeverage(event.target.value);
+                    }}
+                  >
+                    {[5, 10, 20, 30, 50].map((value) => <option value={value} key={value}>{value}×</option>)}
+                  </select>
+                  <SlidersHorizontal aria-hidden="true" />
+                </label>
               </div>
               <div className="input-grid">
-                <div className="sample-input"><span>Entry</span><strong>46,100.00</strong></div>
-                <div className="sample-input"><span>Stop loss</span><strong>45,640.00</strong></div>
-                <div className="sample-input"><span>Take profit</span><strong>47,250.00</strong></div>
-                <div className="sample-input"><span>Risk</span><strong>1.00%</strong></div>
+                <label className="sample-input">
+                  <span>Entry · USDT</span>
+                  <input aria-label="Entry price in USDT" type="number" min="0" step="any" value={entryPrice} onChange={(event) => setEntryPrice(event.target.value)} />
+                </label>
+                <label className="sample-input">
+                  <span>Stop loss · USDT</span>
+                  <input aria-label="Stop loss price in USDT" type="number" min="0" step="any" value={stopLossPrice} onChange={(event) => setStopLossPrice(event.target.value)} />
+                </label>
+                <label className="sample-input">
+                  <span>Take profit · USDT</span>
+                  <input aria-label="Take profit price in USDT" type="number" min="0" step="any" value={takeProfitPrice} onChange={(event) => setTakeProfitPrice(event.target.value)} />
+                </label>
+                <label className="sample-input">
+                  <span>Risk · %</span>
+                  <input aria-label="Risk percentage" type="number" min="0" max="100" step="0.1" value={riskPercentage} onChange={(event) => setRiskPercentage(event.target.value)} />
+                </label>
               </div>
               <div className="telemetry-grid">
-                <div><span>Margin required</span><strong>204.47 <i>USDT</i></strong></div>
-                <div><span>Risk amount</span><strong>100.00 <i>USDT (1%)</i></strong></div>
-                <div><span>Target R:R</span><strong className="positive">2.50R</strong></div>
-                <div><span>Est. liquidation</span><strong>43,912.50 <i>USDT</i></strong></div>
-                <div className="notional-row"><span>Notional size</span><strong>4,089.36 <i>USDT · 0.0887 BTC</i></strong></div>
+                <div><span>Margin required</span><strong>{isSizingValid ? formatMoney.format(riskMetrics.marginRequiredDollar) : '—'} <i>USDT</i></strong></div>
+                <div><span>Risk amount</span><strong>{isSizingValid ? formatMoney.format(riskMetrics.riskAmountDollar) : '—'} <i>USDT</i></strong></div>
+                <div><span>Target R:R</span><strong className={isSizingValid ? 'positive' : ''}>{isSizingValid ? `${riskMetrics.targetRiskReward.toFixed(2)}R` : '—'}</strong></div>
+                <div><span>Est. liquidation</span><strong>{isSizingValid ? formatMoney.format(riskMetrics.estLiquidationPrice) : '—'} <i>USDT</i></strong></div>
+                <div className="notional-row"><span>Notional size</span><strong>{isSizingValid ? <>{formatMoney.format(riskMetrics.notionalPositionDollar)} <i>USDT · {riskMetrics.positionSizeTokens.toFixed(4)} BTC</i></> : '—'}</strong></div>
               </div>
-              <p className="sample-note">Illustrative sizing values for this preview.</p>
+              <p className={`sample-note ${isSizingValid ? '' : 'negative'}`} role="status" aria-live="polite">
+                {isSizingValid ? 'Illustrative sizing on a $10,000 balance · values update as you adjust the plan.' : sizingError}
+              </p>
             </section>
           </div>
         </section>
 
         <section className="analytics-section section-shell" id="analytics" aria-labelledby="analytics-title">
-          <div className="section-heading analytics-heading">
+          <div className="section-heading analytics-heading" data-reveal="rise">
             <div><h2 id="analytics-title">Read the record behind the result.</h2></div>
             <p>Filter performance by strategy profile, setup grade, session killzone, and discipline errors.</p>
           </div>
 
           <div className="analytics-grid">
-            <section className="ledger-card panel" aria-labelledby="ledger-title">
+            <section className="ledger-card panel" aria-labelledby="ledger-title" data-reveal="rise">
               <div className="card-heading">
                 <h3 id="ledger-title">Execution ledger</h3>
                 <span className="sample-tag">Illustrative sample</span>
@@ -286,7 +436,7 @@ const LandingPage: React.FC = () => {
               </div>
             </section>
 
-            <section className="grade-session-card panel" aria-label="Sample setup grade and session performance">
+            <section className="grade-session-card panel" aria-label="Sample setup grade and session performance" data-reveal="rise" data-reveal-delay="1">
               <div className="mini-analytics">
                 <div className="card-heading compact-heading"><h3>Setup grade win rates</h3></div>
                 <div className="grade-bars">
@@ -304,7 +454,7 @@ const LandingPage: React.FC = () => {
               <p className="sample-note">Example figures · your results come from your own journal.</p>
             </section>
 
-            <section className="leak-card panel" aria-labelledby="leak-title">
+            <section className="leak-card panel" aria-labelledby="leak-title" data-reveal="rise" data-reveal-delay="2">
               <div className="card-heading">
                 <h3 id="leak-title">Where the plan broke</h3>
                 <span className="leak-mark"><ArrowDownRight aria-hidden="true" /></span>
@@ -321,18 +471,18 @@ const LandingPage: React.FC = () => {
         </section>
 
         <section className="local-section section-shell" id="local-first" aria-label="Strategy profiles and local-first features">
-          <div className="local-intro"><h2>One workspace.<br />Your rules.</h2></div>
-          <div className="local-pillar">
+          <div className="local-intro" data-reveal="rise"><h2>One workspace.<br />Your rules.</h2></div>
+          <div className="local-pillar" data-reveal="rise" data-reveal-delay="1">
             <Target aria-hidden="true" />
             <h3>Isolated strategy profiles</h3>
             <p>Keep PERPS and SPOT balances, checklists, and risk rules separate for each playbook.</p>
           </div>
-          <div className="local-pillar">
+          <div className="local-pillar" data-reveal="rise" data-reveal-delay="2">
             <CircleDollarSign aria-hidden="true" />
             <h3>Multi-currency &amp; killzones</h3>
             <p>Work in USDT, BTC, ETH, SOL, USD, or PHP with session windows that match your schedule.</p>
           </div>
-          <div className="local-pillar">
+          <div className="local-pillar" data-reveal="rise" data-reveal-delay="3">
             <Database aria-hidden="true" />
             <h3>Local-first by design</h3>
             <p>No accounts, servers, tracking, or subscriptions. Your workspace stays in this browser; export a JSON backup or CSV ledger whenever you need it.</p>
@@ -340,7 +490,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         <section className="closing-section section-shell" aria-labelledby="closing-title">
-          <div className="closing-banner">
+          <div className="closing-banner" data-reveal="rise">
             <h2 id="closing-title">Trade with a plan.<br />Keep the record.</h2>
             <p className="closing-copy">Open your workspace in the browser with the starter ICT playbook ready to explore.</p>
             <a className="landing-button" href="/app" onClick={playMicroTick}>Open the journal <ArrowUpRight aria-hidden="true" /></a>
@@ -348,7 +498,7 @@ const LandingPage: React.FC = () => {
         </section>
       </main>
 
-      <footer className="landing-footer">
+      <footer className="landing-footer" data-reveal="rise">
         <a className="footer-brand" href="/" aria-label="TradeGate home"><TradeGateLogo size="sm" variant="mark-only" /><strong>TG <span>TradeGate</span> <i>CRYPTO</i></strong></a>
         <p>Local-first trading discipline &amp; ledger.</p>
         <a href="/app" onClick={playMicroTick}>Open journal <ArrowUpRight aria-hidden="true" /></a>
