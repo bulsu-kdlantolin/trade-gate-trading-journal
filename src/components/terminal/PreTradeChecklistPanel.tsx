@@ -64,7 +64,7 @@ export const PreTradeChecklistPanel: React.FC<PreTradeChecklistPanelProps> = ({
 
   return (
     <div
-      className={`card-glass rounded-2xl sm:rounded-3xl p-5 sm:p-6 w-full max-w-2xl border-2 shadow-2xl relative max-h-[85vh] flex flex-col transition-colors duration-200 outline-hidden ${mandatoryPassed
+      className={`card-glass rounded-2xl sm:rounded-3xl p-5 sm:p-6 w-full ${preview ? 'max-w-none' : 'max-w-2xl'} border-2 shadow-2xl relative max-h-[85vh] flex flex-col transition-colors duration-200 outline-hidden ${mandatoryPassed
         ? 'border-emerald-500/50 shadow-emerald-500/10'
         : 'border-brand/40 shadow-brand/10'
         }`}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -123,6 +123,42 @@ const LandingPage: React.FC = () => {
       root.classList.remove('landing-reveal-ready');
     };
   }, []);
+
+  useLayoutEffect(() => {
+    const root = document.querySelector<HTMLElement>('.landing');
+    const nav = root?.querySelector<HTMLElement>('.landing-nav');
+    const indicator = nav?.querySelector<HTMLElement>('.landing-nav-indicator');
+    const activeLink = nav?.querySelector<HTMLAnchorElement>(`a[href="#${activeNavSection}"]`);
+    if (!nav || !indicator || !activeLink) return;
+
+    const updateIndicator = () => {
+      const navBounds = nav.getBoundingClientRect();
+      const textNode = Array.from(activeLink.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      const textRange = textNode ? document.createRange() : null;
+      if (textNode && textRange) textRange.selectNodeContents(textNode);
+      const labelBounds = textRange?.getBoundingClientRect() ?? activeLink.getBoundingClientRect();
+
+      indicator.style.width = `${labelBounds.width}px`;
+      indicator.style.top = `${labelBounds.bottom - navBounds.top + 7}px`;
+      indicator.style.transform = `translateX(${labelBounds.left - navBounds.left}px)`;
+    };
+
+    updateIndicator();
+    let isMounted = true;
+    document.fonts?.ready.then(() => {
+      if (isMounted) updateIndicator();
+    });
+    const resizeObserver = new ResizeObserver(updateIndicator);
+    resizeObserver.observe(nav);
+    requestAnimationFrame(() => indicator.classList.add('is-positioned'));
+    window.addEventListener('resize', updateIndicator);
+    return () => {
+      isMounted = false;
+      resizeObserver.disconnect();
+      indicator.classList.remove('is-positioned');
+      window.removeEventListener('resize', updateIndicator);
+    };
+  }, [activeNavSection]);
 
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.landing');
@@ -257,6 +293,7 @@ const LandingPage: React.FC = () => {
           <a href="#analytics" aria-current={activeNavSection === 'analytics' ? 'location' : undefined}>Analytics</a>
           <a href="#local-first" aria-current={activeNavSection === 'local-first' ? 'location' : undefined}>Local-First</a>
         </nav>
+        <span className="landing-nav-indicator" aria-hidden="true" />
         <div className="landing-nav-controls" role="group" aria-label="Display and sound settings">
           <AudioToggleButton />
           <ThemeToggleButton />
