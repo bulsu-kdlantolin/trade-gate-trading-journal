@@ -84,7 +84,7 @@ const leaks = [
 
 const LandingPage: React.FC = () => {
   const [checkedRules, setCheckedRules] = useState<Record<string, boolean>>({});
-  const [activeStep, setActiveStep] = useState(1);
+  const [activeStep, setActiveStep] = useState(0);
   const [activeNavSection, setActiveNavSection] = useState('gate');
   const [direction, setDirection] = useState<'Long' | 'Short'>('Long');
   const [entryPrice, setEntryPrice] = useState('46100');
@@ -155,7 +155,6 @@ const LandingPage: React.FC = () => {
     return () => {
       isMounted = false;
       resizeObserver.disconnect();
-      indicator.classList.remove('is-positioned');
       window.removeEventListener('resize', updateIndicator);
     };
   }, [activeNavSection]);
@@ -349,8 +348,6 @@ const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     className={`workflow-step ${activeStep === index ? 'active' : ''}`}
-                    data-reveal="rise"
-                    data-reveal-delay={index}
                     key={step.title}
                     aria-pressed={activeStep === index}
                     onClick={() => {
