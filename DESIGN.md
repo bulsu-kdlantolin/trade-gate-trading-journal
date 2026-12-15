@@ -3,8 +3,12 @@ name: TradeGate Crypto
 description: Institutional cryptocurrency trading journal, execution gate, and performance terminal styled with the official Binance design system
 colors:
   primary: "#FCD535"
+  primary-light: "#F0B90B"
   primary-hover: "#F0B90B"
+  primary-hover-light: "#D9A006"
+  primary-hover-dark: "#F0B90B"
   brand-foreground-light: "#805A00"
+  brand-foreground-light-landing: "#946800"
   brand-foreground-dark: "#FCD535"
   canvas-dark: "#181A20"
   card-dark: "#1E2329"
@@ -12,8 +16,8 @@ colors:
   border-dark: "#2B313A"
   border-muted-dark: "#363D47"
   text-primary-dark: "#EAECEF"
-  text-secondary-dark: "#848E9C"
-  text-muted-dark: "#5E6673"
+  text-secondary-dark: "#A0AAB7"
+  text-muted-dark: "#848E9C"
   canvas-light: "#FAFAFA"
   card-light: "#FFFFFF"
   card-hover-light: "#F5F5F5"
@@ -21,7 +25,7 @@ colors:
   border-muted-light: "#D0D5DD"
   text-primary-light: "#181A20"
   text-secondary-light: "#474D57"
-  text-muted-light: "#707A8A"
+  text-muted-light: "#666F7D"
   bullish: "#0ECB81"
   bullish-light: "#02985B"
   bullish-foreground-light: "#027A45"
@@ -77,10 +81,13 @@ typography:
     lineHeight: 1
     letterSpacing: "0.04em"
 rounded:
-  sm: "6px"
-  md: "8px"
-  lg: "12px"
-  xl: "16px"
+  xs: "2px"
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  row: "10px"
+  xl: "12px"
+  2xl: "16px"
   full: "9999px"
 spacing:
   xs: "4px"
@@ -92,13 +99,13 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "#000000"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.xl}"
     padding: "10px 16px"
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
   card:
     backgroundColor: "{colors.card-dark}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.2xl}"
     padding: "16px"
 ---
 
@@ -126,6 +133,7 @@ The palette is anchored by official Binance dark/light neutrals, punctuated by e
 ### Primary
 - **Binance Yellow** (`#FCD535` in dark / `#F0B90B` in light): The core brand energy, reserved for active navigation tabs, live strategy indicators, A+ setup tiers, and primary execution triggers.
 - **Brand Content Foreground** (`#805A00` light / `#FCD535` dark): Text, icons, caret, and focus indicators use the theme-specific foreground; bright yellow remains the action fill and accent.
+- **Landing Accent Foreground** (`#946800` in light mode): The landing page uses a slightly brighter gold for accent words and icons while retaining readable contrast on light surfaces.
 - **Binance Gold** (`#F0B90B`): Interactive hover state for primary yellow buttons and badges in dark mode; primary button in light mode.
 
 ### Neutral
@@ -134,8 +142,8 @@ The palette is anchored by official Binance dark/light neutrals, punctuated by e
 - **Binance Card Hover** (`#2B313A` dark / `#F5F5F5` light): Subtle highlight for table rows, clickable list items, and menu buttons.
 - **Binance Hairline Border** (`#2B313A` dark / `#EAECEF` light): 1px structural boundary that defines cards without heavy drop-shadows.
 - **Binance Text Primary** (`#EAECEF` dark / `#181A20` light): Main headlines, active prices, and primary labels.
-- **Binance Text Secondary** (`#848E9C` dark / `#474D57` light): Form input labels, table secondary values, and timestamps.
-- **Binance Text Muted** (`#5E6673` dark / `#707A8A` light): Inactive states, placeholder text, and footnote metadata.
+- **Binance Text Secondary** (`#A0AAB7` dark / `#474D57` light): Form input labels, table secondary values, and timestamps.
+- **Binance Text Muted** (`#848E9C` dark / `#666F7D` light): Inactive states, placeholder text, and footnote metadata. Both theme values maintain normal-text AA contrast on their intended canvas and card surfaces.
 
 ### Semantic
 - **Binance Bullish Green** (`#0ECB81`): Winning trades, verified mandatory rules, and positive P&L returns.
@@ -155,7 +163,7 @@ The palette is anchored by official Binance dark/light neutrals, punctuated by e
   - **Risk**: Binance Red (`#F6465D`)
   - **Market Context**: Purple (`#A855F7`)
   - **On-Chain**: Teal (`#14B8A6`)
-  - **General**: Neutral Slate (`#5E6673`)
+  - **General**: Neutral Slate (`#848E9C` dark / `#666F7D` light)
 - **Market Liquidity Sessions (Preserved):**
   - **Asia**: Pure White (`#FFFFFF`)
   - **London**: Sovereign Blue (`#3B82F6`)
@@ -168,18 +176,18 @@ The palette is anchored by official Binance dark/light neutrals, punctuated by e
   - **FULL EXIT**: Blue (`#3B82F6`)
 
 ### Named Rules
-**The 10% Amber Rule.** Amber Gold (`#F59E0B`) is an operational beacon. It must never coat more than 10% of any viewport. If everything glows gold, nothing stands out.  
+**The 10% Amber Rule.** Amber Gold (`#F0B90B`) is an operational beacon. It must never coat more than 10% of any viewport. If everything glows gold, nothing stands out.
 **The Semantic Foreground Rule.** Brand, bullish, and bearish text use theme-specific foreground tokens that maintain at least 4.5:1 contrast on their intended surfaces; bright semantic colors remain available for fills and accents.
 
-**The Strict Semantic Isolation Rule.** Emerald and Rose are reserved strictly for financial outcome and rule compliance. They are never used for decorative button borders or routine navigation.  
+**The Strict Semantic Isolation Rule.** Emerald and Rose are reserved strictly for financial outcome and rule compliance. They are never used for decorative button borders or routine navigation.
 **The Borderless Pill Standard.** Status badges, session pills, and category tags must never carry 1px borders. Use tonal background tinting (`bg-*/15 text-*`) to preserve clean typographic hierarchy without visual clutter.
 
 ## Typography
 
-**Display & UI Font:** Inter (with `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `Roboto` fallbacks)  
-**Financial & Monospace Font:** JetBrains Mono (with `SFMono-Regular`, `Consolas`, `Menlo` fallbacks)
+**Display & UI Font:** BinancePlex, then IBM Plex Sans (with `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, and `Roboto` fallbacks)
+**Financial & Monospace Font:** IBM Plex Mono, then JetBrains Mono (with `SFMono-Regular`, `Consolas`, and `Liberation Mono` fallbacks)
 
-**Character:** Inter provides neutral, highly legible Swiss-grotesque UI scaffolding, while JetBrains Mono injects authoritative, cryptographic terminal weight to all numeric figures.
+**Character:** BinancePlex / IBM Plex Sans provides a compact, legible trading interface; IBM Plex Mono keeps prices, percentages, and order metrics aligned.
 
 ### Hierarchy
 - **Display** (800 Extrabold, `1.5rem` / `24px`, line-height `1.2`, tracking `-0.02em`): Workspace headers and top-level branding.
@@ -209,6 +217,7 @@ The workspace utilizes a full-viewport, 12-column responsive layout (`max-w-[160
 - **Pre-Trade Gate Workspace:** Asymmetrical 12-column grid:
   - **Left 5 Columns (`md:col-span-5`):** The Discipline Gate. Must precede execution; holds checklist rules and setup grade badge.
   - **Right 7 Columns (`md:col-span-7`):** Trade Execution & Details. Holds risk sizing engine, outcome selectors, chart screenshot attach, and execution receipts.
+- **Landing Page:** A centered 1320px maximum-width hero and content shell uses a two-column hero on wide screens, then stacks at 820px. At 820px and below, section anchors move into a horizontal, touch-scrollable 44px navigation row below the brand and theme/audio controls; anchor scroll margins clear the taller header.
 - **Mobile Ergonomics:**
   - The 11-column desktop ledger in `TradeTable` flips automatically to high-density touch cards on viewports under 768px (`md`).
   - Guaranteed 32px safe tap clearance (`safe-area-pb pb-24`) above the fixed mobile bottom navigation dock.
@@ -217,8 +226,8 @@ The workspace utilizes a full-viewport, 12-column responsive layout (`max-w-[160
 
 TradeGate Crypto uses **Layered Glass & Structural Hairlines** rather than heavy ambient dropshadows.
 
-- **Base Canvas:** Flat, absorbent pitch canvas (`#090A0F` dark / `#F8FAFC` light).
-- **Elevated Panels:** Subtle 1px hairline border (`#1F2430` dark / `#E2E8F0` light) with `.card-glass` surface (`#11131A` dark with `rgba(0,0,0,0.35)` shadow).
+- **Base Canvas:** Flat, absorbent terminal canvas (`#181A20` dark / `#FAFAFA` light).
+- **Elevated Panels:** Dark cards use `#1E2329` with a `#2B313A` hairline; light cards use white with an `#EAECEF` hairline. Landing panels add a restrained offset shadow (`0 4px 24px -2px rgba(0, 0, 0, 0.2)`).
 - **Popovers & Modals:** Elevated z-index with `backdrop-blur-md`, `border border-border`, and `shadow-2xl`.
 - **Motion Polish:** Dropdowns and popovers animate using cubic-bezier easing (`@keyframes dropdownMotionIn`, `0.16s cubic-bezier(0.16, 1, 0.3, 1)`).
 
@@ -231,22 +240,23 @@ TradeGate Crypto uses **Layered Glass & Structural Hairlines** rather than heavy
 
 ## Shapes
 
-- **Base Cards & Containers:** `rounded-2xl` (16px radius) with 1px border stroke.
-- **Buttons & Form Inputs:** `rounded-xl` (12px radius) with 1px hairline stroke.
+- **Base Cards & Containers:** `rounded-2xl` (16px radius) with 1px border stroke; landing data rows may use a softer 10px radius.
+- **Buttons & Form Inputs:** `rounded-xl` (12px radius) with 1px hairline stroke; the landing demo uses flatter field edges.
 - **Status Chips & Pills:** `rounded-lg` (8px radius) or `rounded-full` (9999px) for mode pills (`PERP`, `SPOT`, `HYBRID`).
-- **Checkboxes:** Tactile square checkboxes (`rounded-md`, 4px radius) with explicit `CheckSquare` / `Square` icons.
+- **Checkboxes:** Tactile square checkboxes (`rounded`, 4px radius) with explicit `CheckSquare` / `Square` icons.
+- **Micro Details:** A 2px radius is reserved for thin navigation indicators and compact input focus corners.
 
 ## Components
 
 ### Buttons
 - **Shape:** Rounded rectangle (`rounded-xl`, 12px).
-- **Primary Unlocked:** Amber Gold background (`#F59E0B`), pitch black bold text (`#000000`), active scale `scale-[0.99]`.
+- **Primary Unlocked:** Theme brand background (`#FCD535` dark / `#F0B90B` light), black bold text (`#000000`), active scale `scale-[0.99]`.
 - **Primary Locked:** Muted card background, 40% opacity, `cursor-not-allowed`, padlock icon indicator.
 - **Momentary Committed State:** Shifts to Emerald (`#34D399`) with checkmark icon for 1.8s upon trade journal commitment.
-- **Secondary / Ghost:** Canvas background (`#090A0F`), hairline border (`#1F2430`), slate hover text.
+- **Secondary / Ghost:** Theme canvas background (`#181A20` dark / `#FAFAFA` light), theme hairline border (`#2B313A` dark / `#EAECEF` light), primary hover text.
 
 ### Inputs & Number Fields
-- **Shape:** `rounded-xl` (12px), background `#090A0F`, 1px border `#1F2430`.
+- **Shape:** `rounded-xl` (12px), card surface (`#1E2329` dark / `#FFFFFF` light), and a 1px theme hairline.
 - **Typographic Treatment:** Neutral labels (`text-xs font-medium text-text-secondary`); input values render in bold monospace.
 - **Spin Button Purge:** Native browser up/down stepper arrows are permanently hidden via CSS textfield appearance.
 - **Focus:** 2px Amber Gold ring with 1px offset (`focus-visible:ring-2 focus-visible:ring-brand`).
@@ -255,14 +265,19 @@ TradeGate Crypto uses **Layered Glass & Structural Hairlines** rather than heavy
 - **Shape:** Compact pill with rotating chevron (`rotate-180` on open).
 - **Menu:** Animated slide-down and fade (`animate-dropdown`), dark elevated container, checkmark on selected item.
 
+### Landing Navigation
+- **Desktop:** Section links share one underline indicator that tracks the current section.
+- **Mobile / Tablet:** Keep the same anchors in a compact horizontal row with 44px minimum link heights; allow horizontal touch scrolling on narrow viewports.
+- **Reduced Motion:** Preserve the selected color and state while removing spatial movement.
+
 ### Checklist Rule Card
 - **Rest State:** Canvas surface, hairline border, square checkbox icon, borderless category badge, and point weight.
 - **Checked State:** Instant transition to emerald tint (`bg-emerald-500/10 border-emerald-500/40 text-text-primary`), checked square icon, emerald pill indicator.
 
 ### Brand Identity Mark (`<TradeGateLogo />`)
 - **Archetype:** "The TG Monolith" (Modern Swiss Monogram).
-- **Geometry:** Unbroken continuous ribbon path where the "T" lintel bar anchors the gate and loops into the sovereign terminal curve of the "G". Features an execution core dot (`#FBBF24`) inside the aperture.
-- **Colorway:** Linear gradient `#FDE68A` (0%) → `#F59E0B` (45%) → `#D97706` (100%) encased in a dark titanium squircle (`#141721`, border `#262B3A`).
+- **Geometry:** Unbroken continuous ribbon path where the "T" lintel bar anchors the gate and loops into the sovereign terminal curve of the "G". Features an execution core dot (`#F0B90B`) inside the aperture.
+- **Colorway:** Linear gradient `#FDE047` (0%) → `#FCD535` (45%) → `#F0B90B` (100%) inside a theme-adaptive squircle (`#EAECEF` / `#1E2329`, border `#D0D5DD` / `#2B313A`).
 - **Variants:** `mark-only` (icon standalone) and `full` (icon + "TradeGate" wordmark + "CRYPTO" pill).
 
 ### Tactical Terminal Command HUD (`<TerminalCommandPalette />`)
@@ -279,10 +294,10 @@ TradeGate Crypto uses **Layered Glass & Structural Hairlines** rather than heavy
 ### Do:
 - **Do** declare `tabular-nums font-mono` on all prices, balances, leverage, and P&L readouts.
 - **Do** keep pills, tags, and status badges clean and borderless (`bg-*/15 text-*`) across all themes.
-- **Do** use animated sliding indicator pills (`transition-all duration-200 ease-out`) on segmented switchers like Long/Short, Perps/Spot, and Table/Calendar.
+- **Do** keep the landing section indicator quick (`80ms`) and position it under the selected label.
 - **Do** keep input labels neutral (`text-text-secondary`) without coloring Stop Loss labels red or Take Profit labels green.
 - **Do** disable execution logging and display the Padlock icon until all mandatory strategy rules are checked.
-- **Do** use `<AnimatedSelect />` with smooth motion transitions instead of native OS `<select>` elements.
+- **Do** use `<AnimatedSelect />` for app forms; native selects may be used in compact browser demos when the native control remains clear and accessible.
 - **Do** keep Dark Mode as the primary institutional terminal theme while maintaining full Light Mode contrast parity.
 
 ### Don't:
