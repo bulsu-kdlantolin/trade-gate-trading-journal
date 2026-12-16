@@ -13,6 +13,7 @@ TradeGate Crypto is a standalone, full-viewport, institutional-grade cryptocurre
 - **Authentic Crypto Icons**: `<CryptoIcon />` with symbol normalization, curated vector logos, CDN fallbacks, and deterministic gradient monograms for on-chain memecoins.
 - **Dual Institutional Theme**: High-contrast Dark Mode (Pro Terminal) and Light Mode (Clean Institutional).
 - **Local-First Client Storage Engine**: Powered by IndexedDB with localStorage fallback for unlimited local storage of high-resolution chart screenshots and thousands of journaled trades.
+- **Cloud Accounts (optional)**: Supabase Auth and Postgres sync for private, per-account trades, strategies, and balance adjustments. Browser-only mode remains available until Supabase is configured.
 - **Export & Sharing Suite**:
   - Share verified Trade Cards as PNG / Clipboard.
   - Export Strategy Playbooks as Markdown, PNG, and PDF.
@@ -24,7 +25,7 @@ TradeGate Crypto is a standalone, full-viewport, institutional-grade cryptocurre
 - **Styling**: Tailwind CSS with CSS Variable-based Semantic Design Tokens
 - **Charts**: Recharts (Responsive Area Equity Curve)
 - **Export**: html-to-image, jsPDF
-- **Storage**: IndexedDB (idb-keyval) + localStorage fallback
+- **Storage**: Supabase Postgres for account data; IndexedDB (idb-keyval) + localStorage for local mode and browser preferences
 
 ## Getting Started
 
@@ -38,4 +39,16 @@ pnpm run dev
 # Build for production
 pnpm run build
 ```
+
+## Connect Supabase accounts
+
+1. Create a Supabase project at [supabase.com](https://supabase.com/).
+2. Open **SQL Editor** in the project, paste `supabase/schema.sql`, and run it. The schema creates private tables for trades, strategies, and balance adjustments; row-level security restricts each account to its own rows.
+3. In **Project Settings → API**, copy the Project URL and the publishable key (older projects call it the anon key). Never use or expose a service-role/secret key in the browser.
+4. Create `.env.local` in the project root using `.env.example` as a template, then paste the URL and publishable key. Restart the Vite dev server after changing environment values.
+5. In **Authentication → URL Configuration**, set the local site URL to `http://localhost:5173` and allow `http://localhost:5173/app`. Add the production site and `/app` URL after deployment.
+6. Open `/app`, create an account, and verify the email if confirmation is enabled. Existing local records are imported only if you select the import checkbox on the account screen.
+7. For deployment, add the same two `VITE_SUPABASE_*` values to the hosting provider's environment variables, then redeploy.
+
+The landing page and journal continue to work in browser-only mode when those environment values are absent. Account records are loaded from Supabase once signed in; browser-only display and audio preferences remain local.
 

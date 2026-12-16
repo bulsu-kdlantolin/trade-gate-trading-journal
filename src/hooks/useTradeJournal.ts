@@ -3,30 +3,39 @@ import { TradeRecord } from '../types/trade';
 import { SEED_TRADES } from '../data/seedData';
 import { calculateTradeMetrics } from '../utils/metricsCalc';
 import { storage } from '../utils/storage';
+import { importLocalRecords, loadCloudRecords, saveCloudRecords } from '../services/cloudRecords';
 
 const STORAGE_KEY_TRADES = 'tradegate_crypto_trades';
 
-export function useTradeJournal(activeStrategyId?: string) {
+export function useTradeJournal(activeStrategyId?: string, userId?: string) {
   const [allTrades, setAllTrades] = useState<TradeRecord[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const localStorageKey = userId ? `${STORAGE_KEY_TRADES}_${userId}` : STORAGE_KEY_TRADES;
 
   // Load trades from IndexedDB
   const loadTrades = useCallback(async () => {
     setIsLoading(true);
     try {
-      let loaded = await storage.get<TradeRecord[]>(STORAGE_KEY_TRADES);
+      let loaded = userId
+        ? await loadCloudRecords<TradeRecord>(userId, 'trades')
+        : (await storage.get<TradeRecord[]>(localStorageKey)) ?? [];
+      if (userId && loaded.length === 0) {
+        const imported = await importLocalRecords<TradeRecord>(userId, 'trades');
+        if (imported) loaded = await loadCloudRecords<TradeRecord>(userId, 'trades');
+      }
         if (!loaded || !Array.isArray(loaded)) {
           loaded = [];
-          await storage.set(STORAGE_KEY_TRADES, loaded);
+          if (!userId) await storage.set(localStorageKey, loaded);
         }
         setAllTrades(loaded);
+        if (userId) await storage.set(localStorageKey, loaded);
       } catch (e) {
         console.error('Failed to load trade records:', e);
         setAllTrades([]);
       } finally {
         setIsLoading(false);
       }
-    }, []);
+    }, [userId, localStorageKey]);
 
   useEffect(() => {
     loadTrades();
@@ -34,9 +43,10 @@ export function useTradeJournal(activeStrategyId?: string) {
 
   // Sync updated trades list to IndexedDB
   const syncToStorage = useCallback(async (updated: TradeRecord[]) => {
+    if (userId) await saveCloudRecords(userId, 'trades', updated, allTrades);
     setAllTrades(updated);
-    await storage.set(STORAGE_KEY_TRADES, updated);
-  }, []);
+    await storage.set(localStorageKey, updated);
+  }, [userId, localStorageKey, allTrades]);
 
   // Filtered trades by active strategy
   const trades = useMemo(() => {

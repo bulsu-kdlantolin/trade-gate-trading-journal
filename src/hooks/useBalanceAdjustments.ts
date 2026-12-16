@@ -1,25 +1,34 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { BalanceAdjustment } from '../types/strategy';
 import { storage } from '../utils/storage';
+import { importLocalRecords, loadCloudRecords, saveCloudRecords } from '../services/cloudRecords';
 
 const STORAGE_KEY_ADJUSTMENTS = 'tradegate_crypto_balance_adjustments';
 
-export function useBalanceAdjustments(strategyId?: string) {
+export function useBalanceAdjustments(strategyId?: string, userId?: string) {
   const [allAdjustments, setAllAdjustments] = useState<BalanceAdjustment[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const localStorageKey = userId ? `${STORAGE_KEY_ADJUSTMENTS}_${userId}` : STORAGE_KEY_ADJUSTMENTS;
 
   const loadAdjustments = useCallback(async () => {
     setIsLoading(true);
     try {
-      const loaded = await storage.get<BalanceAdjustment[]>(STORAGE_KEY_ADJUSTMENTS);
+      let loaded = userId
+        ? await loadCloudRecords<BalanceAdjustment>(userId, 'balance_adjustments')
+        : (await storage.get<BalanceAdjustment[]>(localStorageKey)) ?? [];
+      if (userId && loaded.length === 0) {
+        const imported = await importLocalRecords<BalanceAdjustment>(userId, 'balance_adjustments');
+        if (imported) loaded = await loadCloudRecords<BalanceAdjustment>(userId, 'balance_adjustments');
+      }
       setAllAdjustments(Array.isArray(loaded) ? loaded : []);
+      if (userId) await storage.set(localStorageKey, loaded);
     } catch (e) {
       console.error('Failed to load balance adjustments:', e);
       setAllAdjustments([]);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [userId, localStorageKey]);
 
   useEffect(() => {
     loadAdjustments();
@@ -49,10 +58,11 @@ export function useBalanceAdjustments(strategyId?: string) {
       };
       const updated = [item, ...allAdjustments];
       setAllAdjustments(updated);
-      await storage.set(STORAGE_KEY_ADJUSTMENTS, updated);
+      if (userId) await saveCloudRecords(userId, 'balance_adjustments', updated, allAdjustments);
+      await storage.set(localStorageKey, updated);
       return item;
     },
-    [allAdjustments, strategyId]
+    [allAdjustments, strategyId, userId, localStorageKey]
   );
 
   return {

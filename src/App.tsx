@@ -14,6 +14,7 @@ import { storage } from './utils/storage';
 import { playTabSwitch, playCommandPaletteOpen } from './utils/audioTelemetry';
 import { LoadingScreen } from './components/common/LoadingScreen';
 import { useToast } from './context/ToastContext';
+import { useAuth } from './context/AuthContext';
 import {
   ShieldAlert,
   BookOpen,
@@ -63,6 +64,7 @@ const MOBILE_NAV_ITEMS: { key: TabKey; label: string; icon: React.FC<{ className
 ];
 
 export function App() {
+  const { user } = useAuth();
   const {
     strategies,
     activeStrategy,
@@ -74,7 +76,7 @@ export function App() {
     resetToDefaultStrategies,
     importBackupStrategies,
     isLoading: isStrategiesLoading,
-  } = useStrategies();
+  } = useStrategies(user?.id);
 
   const {
     trades,
@@ -87,9 +89,9 @@ export function App() {
     resetToDefaultTrades,
     importTrades,
     isLoading: isTradesLoading,
-  } = useTradeJournal(activeStrategyId);
+  } = useTradeJournal(activeStrategyId, user?.id);
 
-  const { netAdjustments, addAdjustment, reloadAdjustments } = useBalanceAdjustments(activeStrategy?.id);
+  const { netAdjustments, addAdjustment, reloadAdjustments } = useBalanceAdjustments(activeStrategy?.id, user?.id);
   const toast = useToast();
 
   // App initialization boot screen state

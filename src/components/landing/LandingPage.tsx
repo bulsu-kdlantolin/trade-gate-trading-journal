@@ -290,7 +290,7 @@ const LandingPage: React.FC = () => {
           <a href="#gate" aria-current={activeNavSection === 'gate' ? 'location' : undefined}>The Gate</a>
           <a href="#risk-engine" aria-current={activeNavSection === 'risk-engine' ? 'location' : undefined}>Risk Engine</a>
           <a href="#analytics" aria-current={activeNavSection === 'analytics' ? 'location' : undefined}>Analytics</a>
-          <a href="#local-first" aria-current={activeNavSection === 'local-first' ? 'location' : undefined}>Local-First</a>
+          <a href="#local-first" aria-current={activeNavSection === 'local-first' ? 'location' : undefined}>Cloud Sync</a>
         </nav>
         <span className="landing-nav-indicator" aria-hidden="true" />
         <div className="landing-nav-controls" role="group" aria-label="Display and sound settings">
@@ -303,13 +303,13 @@ const LandingPage: React.FC = () => {
         <section className="landing-hero" aria-labelledby="hero-title">
           <div className="hero-copy" data-reveal="rise">
             <h1 id="hero-title">Every trade starts at the gate.</h1>
-            <p className="hero-subtitle">Enforce your strategy rules before you risk capital. Size positions with precision, grade every setup, and audit the exact cost of breaking discipline—100% local in your browser.</p>
+            <p className="hero-subtitle">Enforce your strategy rules before you risk capital. Size positions with precision, grade every setup, and keep your journal synced securely to your account.</p>
             <div className="hero-actions">
               <a className="landing-button" href="/app" onClick={playMicroTick}>Open the journal <ArrowUpRight aria-hidden="true" /></a>
             </div>
             <div className="trust-line" role="list" aria-label="Privacy and export features">
-              <span role="listitem">No account required</span><i aria-hidden="true" />
-              <span role="listitem">Stored locally</span><i aria-hidden="true" />
+              <span role="listitem">Private account data</span><i aria-hidden="true" />
+              <span role="listitem">Sync across devices</span><i aria-hidden="true" />
               <span role="listitem">Export JSON / CSV</span>
             </div>
           </div>
@@ -518,8 +518,8 @@ const LandingPage: React.FC = () => {
           </div>
           <div className="local-pillar" data-reveal="rise" data-reveal-delay="3">
             <Database aria-hidden="true" />
-            <h3>Local-first by design</h3>
-            <p>No accounts, servers, tracking, or subscriptions. Your workspace stays in this browser; export a JSON backup or CSV ledger whenever you need it.</p>
+            <h3>Your journal, wherever you trade</h3>
+            <p>Your private account keeps strategies and records in sync across devices. Export a JSON backup or CSV ledger whenever you need a portable copy.</p>
           </div>
         </section>
 

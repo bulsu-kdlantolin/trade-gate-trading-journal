@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { TradeGateLogo } from '../common/TradeGateLogo';
 import { StrategyLogo } from '../common/StrategyLogo';
+import { useAuth } from '../../context/AuthContext';
+import { LogOut } from 'lucide-react';
 
 interface TopHeaderProps {
   strategies: StrategyProfile[];
@@ -96,6 +98,7 @@ export const TopHeader: React.FC<TopHeaderProps> = React.memo(({
   onNavigateToStrategies,
   liveBalance,
 }) => {
+  const { user, isCloudConfigured, signOut } = useAuth();
   const [isStratOpen, setIsStratOpen] = useState(false);
   const stratRef = useRef<HTMLDivElement>(null);
   const strategyOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -352,6 +355,17 @@ export const TopHeader: React.FC<TopHeaderProps> = React.memo(({
 
           {/* Theme Toggle Button with Scattering & Spread Effect */}
           <ThemeToggleButton />
+          {isCloudConfigured && user && (
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              title={`Sign out ${user.email ?? ''}`}
+              aria-label="Sign out"
+              className="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-card-hover hover:text-text-primary"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
     </header >
