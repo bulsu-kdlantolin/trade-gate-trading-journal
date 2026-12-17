@@ -29,22 +29,3 @@ export async function saveCloudRecords<T extends { id: string }>(userId: string,
   }
 }
 
-export async function importLocalRecords<T extends { id: string }>(userId: string, collection: Collection): Promise<boolean> {
-  if (sessionStorage.getItem('tradegate_import_local_data') !== 'true') return false;
-  const key = collection === 'trades'
-    ? 'tradegate_crypto_trades'
-    : collection === 'strategies'
-      ? 'tradegate_crypto_strategies'
-      : 'tradegate_crypto_balance_adjustments';
-  const marker = `tradegate_cloud_imported_${userId}_${collection}`;
-  if (localStorage.getItem(marker) === 'true') return false;
-  const { storage } = await import('../utils/storage');
-  const local = await storage.get<T[]>(key);
-  if (!local?.length) {
-    localStorage.setItem(marker, 'true');
-    return false;
-  }
-  await saveCloudRecords(userId, collection, local);
-  localStorage.setItem(marker, 'true');
-  return true;
-}

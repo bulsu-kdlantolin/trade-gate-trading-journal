@@ -3,7 +3,7 @@ import { TradeRecord } from '../types/trade';
 import { SEED_TRADES } from '../data/seedData';
 import { calculateTradeMetrics } from '../utils/metricsCalc';
 import { storage } from '../utils/storage';
-import { importLocalRecords, loadCloudRecords, saveCloudRecords } from '../services/cloudRecords';
+import { loadCloudRecords, saveCloudRecords } from '../services/cloudRecords';
 
 const STORAGE_KEY_TRADES = 'tradegate_crypto_trades';
 
@@ -19,10 +19,6 @@ export function useTradeJournal(activeStrategyId?: string, userId?: string) {
       let loaded = userId
         ? await loadCloudRecords<TradeRecord>(userId, 'trades')
         : (await storage.get<TradeRecord[]>(localStorageKey)) ?? [];
-      if (userId && loaded.length === 0) {
-        const imported = await importLocalRecords<TradeRecord>(userId, 'trades');
-        if (imported) loaded = await loadCloudRecords<TradeRecord>(userId, 'trades');
-      }
         if (!loaded || !Array.isArray(loaded)) {
           loaded = [];
           if (!userId) await storage.set(localStorageKey, loaded);

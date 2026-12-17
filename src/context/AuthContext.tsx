@@ -6,8 +6,11 @@ interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   isCloudConfigured: boolean;
+  isPasswordRecovery: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<boolean>;
+  resetPassword: (email: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -16,6 +19,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(isCloudConfigured);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -29,10 +33,13 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
       }
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
       setIsLoading(false);
-      if (!nextSession) sessionStorage.removeItem('tradegate_import_local_data');
+      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
+      if (event === 'SIGNED_OUT') {
+        setIsPasswordRecovery(false);
+      }
     });
 
     return () => {
@@ -45,6 +52,7 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
     user: session?.user ?? null,
     isLoading,
     isCloudConfigured,
+    isPasswordRecovery,
     signIn: async (email, password) => {
       if (!supabase) throw new Error('Cloud accounts are not configured yet.');
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -60,12 +68,25 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
       if (error) throw error;
       return Boolean(data.session);
     },
+    resetPassword: async (email) => {
+      if (!supabase) throw new Error('Cloud accounts are not configured yet.');
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/app`,
+      });
+      if (error) throw error;
+    },
+    updatePassword: async (password) => {
+      if (!supabase) throw new Error('Cloud accounts are not configured yet.');
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      setIsPasswordRecovery(false);
+    },
     signOut: async () => {
       if (!supabase) return;
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     },
-  }), [session, isLoading]);
+  }), [session, isLoading, isPasswordRecovery]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

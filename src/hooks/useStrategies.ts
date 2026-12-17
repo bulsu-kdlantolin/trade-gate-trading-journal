@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { StrategyProfile } from '../types/strategy';
 import { SEED_STRATEGIES } from '../data/seedData';
 import { storage } from '../utils/storage';
-import { importLocalRecords, loadCloudRecords, saveCloudRecords } from '../services/cloudRecords';
+import { loadCloudRecords, saveCloudRecords } from '../services/cloudRecords';
 
 const STORAGE_KEY_STRATEGIES = 'tradegate_crypto_strategies';
 const STORAGE_KEY_ACTIVE_STRATEGY_ID = 'tradegate_crypto_active_strategy_id';
@@ -22,11 +22,6 @@ export function useStrategies(userId?: string) {
         ? await loadCloudRecords<StrategyProfile>(userId, 'strategies')
         : (await storage.get<StrategyProfile[]>(localStorageKey)) ?? [];
       let activeId = await storage.get<string>(activeStorageKey);
-
-      if (userId && loaded.length === 0) {
-        const imported = await importLocalRecords<StrategyProfile>(userId, 'strategies');
-        if (imported) loaded = await loadCloudRecords<StrategyProfile>(userId, 'strategies');
-      }
 
         if (!loaded || !Array.isArray(loaded)) {
           loaded = [];

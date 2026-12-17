@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { BalanceAdjustment } from '../types/strategy';
 import { storage } from '../utils/storage';
-import { importLocalRecords, loadCloudRecords, saveCloudRecords } from '../services/cloudRecords';
+import { loadCloudRecords, saveCloudRecords } from '../services/cloudRecords';
 
 const STORAGE_KEY_ADJUSTMENTS = 'tradegate_crypto_balance_adjustments';
 
@@ -16,10 +16,6 @@ export function useBalanceAdjustments(strategyId?: string, userId?: string) {
       let loaded = userId
         ? await loadCloudRecords<BalanceAdjustment>(userId, 'balance_adjustments')
         : (await storage.get<BalanceAdjustment[]>(localStorageKey)) ?? [];
-      if (userId && loaded.length === 0) {
-        const imported = await importLocalRecords<BalanceAdjustment>(userId, 'balance_adjustments');
-        if (imported) loaded = await loadCloudRecords<BalanceAdjustment>(userId, 'balance_adjustments');
-      }
       setAllAdjustments(Array.isArray(loaded) ? loaded : []);
       if (userId) await storage.set(localStorageKey, loaded);
     } catch (e) {

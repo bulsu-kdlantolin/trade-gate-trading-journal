@@ -6,8 +6,9 @@ const LandingPage = lazy(() => import('./components/landing/LandingPage'));
 const JournalApp = lazy(() => import('./App'));
 
 const JournalRoute: React.FC = () => {
-  const { user, isLoading, isCloudConfigured } = useAuth();
+  const { user, isLoading, isCloudConfigured, isPasswordRecovery } = useAuth();
   if (isCloudConfigured && isLoading) return <main className="route-loading" role="status">Restoring your secure session…</main>;
+  if (isCloudConfigured && isPasswordRecovery) return <AuthScreen isPasswordRecovery />;
   if (isCloudConfigured && !user) return <AuthScreen />;
   return <JournalApp />;
 };

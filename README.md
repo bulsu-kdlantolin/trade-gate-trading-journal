@@ -47,7 +47,7 @@ pnpm run build
 3. In **Project Settings → API**, copy the Project URL and the publishable key (older projects call it the anon key). Never use or expose a service-role/secret key in the browser.
 4. Create `.env.local` in the project root using `.env.example` as a template, then paste the URL and publishable key. Restart the Vite dev server after changing environment values.
 5. In **Authentication → URL Configuration**, set the local site URL to `http://localhost:5173` and allow `http://localhost:5173/app`. Add the production site and `/app` URL after deployment.
-6. Open `/app`, create an account, and verify the email if confirmation is enabled. Existing local records are imported only if you select the import checkbox on the account screen.
+6. Open `/app`, create an account, and verify the email if confirmation is enabled. Export existing browser-only records before switching to cloud accounts, then restore the JSON backup from Settings.
 7. For deployment, add the same two `VITE_SUPABASE_*` values to the hosting provider's environment variables, then redeploy.
 
 The landing page and journal continue to work in browser-only mode when those environment values are absent. Account records are loaded from Supabase once signed in; browser-only display and audio preferences remain local.
