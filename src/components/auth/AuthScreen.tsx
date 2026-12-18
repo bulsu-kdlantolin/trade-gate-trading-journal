@@ -99,10 +99,32 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
       : mode === 'forgot'
         ? 'We’ll send a secure reset link to your account email.'
         : 'Choose a new password to secure your TradeGate account.';
+  const submitLabel = mode === 'signin'
+    ? 'Sign in'
+    : mode === 'signup'
+      ? 'Create account'
+      : mode === 'forgot'
+        ? 'Send reset link'
+        : 'Update password';
+  const submittingLabel = mode === 'signin'
+    ? 'Signing in…'
+    : mode === 'signup'
+      ? 'Creating your account…'
+      : mode === 'forgot'
+        ? 'Sending reset link…'
+        : 'Updating password…';
+  const passwordStrengthLabel = !password
+    ? 'No password entered'
+    : passwordStrength < 2
+      ? 'Weak'
+      : passwordStrength < 3
+        ? 'Fair'
+        : passwordStrength < 4
+          ? 'Good'
+          : 'Strong';
 
   return (
     <main className="auth-page">
-      <div className="auth-grain" aria-hidden="true" />
       <div className="auth-shell">
         <a className="auth-back-link" href="/">
           <ArrowLeft size={14} strokeWidth={1.8} />
@@ -162,10 +184,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
                 </span>
                 {(mode === 'signup' || mode === 'reset') && (
                   <span className="auth-password-guidance">
-                    <span className="auth-strength" aria-label={`Password strength: ${passwordStrength} of 4`}>
-                      {[0, 1, 2, 3].map(index => <i key={index} className={index < passwordStrength ? `is-active strength-${passwordStrength}` : ''} />)}
+                    <span
+                      className="auth-strength"
+                      role="meter"
+                      aria-label="Password strength"
+                      aria-valuemin={0}
+                      aria-valuemax={4}
+                      aria-valuenow={passwordStrength}
+                      aria-valuetext={passwordStrengthLabel}
+                    >
+                      {[0, 1, 2, 3].map(index => <i key={index} aria-hidden="true" className={index < passwordStrength ? `is-active strength-${passwordStrength}` : ''} />)}
                     </span>
-                    <span>{password ? (passwordStrength < 2 ? 'Keep going — use 8+ characters' : passwordStrength < 4 ? 'Good start — add more variety' : 'Strong password') : 'Use at least 8 characters'}</span>
+                    <span role="status" aria-live="polite" aria-atomic="true">
+                      {password ? (passwordStrength < 2 ? 'Keep going — use 8+ characters' : passwordStrength < 4 ? 'Good start — add more variety' : 'Strong password') : 'Use at least 8 characters'}
+                    </span>
                   </span>
                 )}
               </div>
@@ -193,10 +225,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
             {error && <p className="auth-message auth-message-error" role="alert"><AlertCircle size={15} /> {error}</p>}
             {notice && <p className="auth-message auth-message-success" role="status"><Check size={15} /> {notice}</p>}
 
-            <button className="auth-submit" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? <Loader2 className="auth-spinner" size={17} /> : <span>{mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Update password'}</span>}
+            <button className="auth-submit" type="submit" disabled={isSubmitting} aria-busy={isSubmitting} aria-label={submitLabel}>
+              {isSubmitting
+                ? <Loader2 className="auth-spinner" size={17} aria-hidden="true" />
+                : <span>{submitLabel}</span>}
               {!isSubmitting && <ArrowUpRight size={17} strokeWidth={1.8} />}
             </button>
+            {isSubmitting && <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{submittingLabel}</span>}
           </form>
 
           <div className="auth-switch-row">
