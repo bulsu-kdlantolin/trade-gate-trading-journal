@@ -37,18 +37,18 @@ grant select, insert, update, delete on public.balance_adjustments to authentica
 
 create policy "Users manage their own trades"
   on public.trades for all to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "Users manage their own strategies"
   on public.strategies for all to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create policy "Users manage their own balance adjustments"
   on public.balance_adjustments for all to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 create index if not exists trades_user_updated_at_idx on public.trades (user_id, updated_at desc);
 create index if not exists strategies_user_updated_at_idx on public.strategies (user_id, updated_at desc);
