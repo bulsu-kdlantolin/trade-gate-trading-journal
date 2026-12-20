@@ -162,10 +162,11 @@
 
 .auth-inline-link {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 20px;
+  align-self: flex-end;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
+  padding: 0 2px;
   border: 0;
   background: transparent;
   color: var(--tg-brand-foreground);
@@ -185,7 +186,7 @@
   border: 1px solid var(--tg-border);
   border-radius: 12px;
   background: var(--tg-canvas);
-  transition: border-color 170ms ease, box-shadow 170ms ease, background-color 170ms ease;
+  transition: border-color 170ms ease, background-color 170ms ease;
 }
 
 .auth-input-wrap:hover {
@@ -195,12 +196,12 @@
 
 .auth-input-wrap:focus-within {
   border-color: var(--tg-text-primary);
-  box-shadow: 0 0 0 2px var(--tg-text-primary);
+  box-shadow: none;
 }
 
 .dark .auth-input-wrap:focus-within {
   border-color: var(--tg-brand);
-  box-shadow: 0 0 0 2px var(--tg-brand);
+  box-shadow: none;
 }
 
 .auth-field-icon {
@@ -415,22 +416,6 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-.auth-caption {
-  margin: 17px 0 0;
-  color: var(--tg-text-muted);
-  font-family: var(--font-mono, "IBM Plex Mono", monospace);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-
-.auth-caption b {
-  padding: 0 4px;
-  color: var(--tg-brand-foreground);
-  font-weight: 500;
 }
 
 .auth-page button:focus-visible,

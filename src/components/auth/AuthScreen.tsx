@@ -164,7 +164,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
               <div className="auth-field">
                 <span className="auth-label-row">
                   <label className="auth-label" htmlFor="auth-password">{mode === 'reset' ? 'New password' : 'Password'}</label>
-                  {mode === 'signin' && <button className="auth-inline-link" type="button" onClick={() => switchMode('forgot')}>Forgot password?</button>}
                 </span>
                 <span className="auth-input-wrap">
                   <Lock className="auth-field-icon" size={17} strokeWidth={1.7} aria-hidden="true" />
@@ -182,6 +181,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </span>
+                {mode === 'signin' && <button className="auth-inline-link" type="button" onClick={() => switchMode('forgot')}>Forgot password?</button>}
                 {(mode === 'signup' || mode === 'reset') && (
                   <span className="auth-password-guidance">
                     <span
@@ -241,7 +241,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
           </div>
 
         </section>
-        <p className="auth-caption">TRADEGATE CRYPTO <b>·</b> DISCIPLINE FIRST</p>
       </div>
     </main>
   );
