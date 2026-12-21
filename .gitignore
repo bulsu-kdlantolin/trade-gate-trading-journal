@@ -39,3 +39,4 @@ agent
 # Miscellaneous
 .hallmark/
 .tests/
+/tests/
