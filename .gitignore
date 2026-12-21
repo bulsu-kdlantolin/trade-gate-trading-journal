@@ -13,9 +13,9 @@ dist-ssr
 *.local
 .env*
 !.env.example
-!.env.e2e.example
 playwright-report/
 test-results/
+.playwright-mcp/
 
 # Editor directories and files
 .vscode
@@ -36,3 +36,6 @@ test-results/
 .impeccable/
 agent
 
+# Miscellaneous
+.hallmark/
+.tests/
