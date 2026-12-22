@@ -3,11 +3,11 @@ import { StrategyProfile } from '../../types/strategy';
 import { getCurrencySymbol, isCryptoCurrency } from '../../utils/currency';
 import { CryptoIcon } from '../common/CryptoIcon';
 import { StrategyLogo } from '../common/StrategyLogo';
-import { getSessionStyle, getTimeframeHorizonStyle } from '../../utils/badgeStyles';
+import { getSessionStyle } from '../../utils/badgeStyles';
 import { useToast } from '../../context/ToastContext';
 import { getErrorMessage } from '../../utils/errors';
 import { ConfirmDeleteModal } from '../common/ConfirmDeleteModal';
-import { playMicroTick, playModalOpen, playModalClose, playSuccessChime, playDangerAction } from '../../utils/audioTelemetry';
+import { playModalOpen, playModalClose, playSuccessChime, playDangerAction } from '../../utils/audioTelemetry';
 
 // Lazy-load modal dialogs to keep hub bundle minimal
 const StrategyFormModal = lazy(() =>
@@ -22,9 +22,7 @@ import {
   Trash2,
   Edit2,
   Share2,
-  Layers,
   ArrowRight,
-  ShieldCheck,
   Check,
 } from 'lucide-react';
 
@@ -34,7 +32,6 @@ interface StrategiesHubProps {
   onSelectStrategy: (id: string) => void;
   onSaveStrategy: (data: Omit<StrategyProfile, 'id' | 'createdAt' | 'updatedAt'> | Partial<StrategyProfile>) => Promise<unknown>;
   onDeleteStrategy: (id: string) => Promise<unknown>;
-  onResetDefaultStrategies?: () => Promise<unknown>;
 }
 
 export const StrategiesHub: React.FC<StrategiesHubProps> = React.memo(({
@@ -43,7 +40,6 @@ export const StrategiesHub: React.FC<StrategiesHubProps> = React.memo(({
   onSelectStrategy,
   onSaveStrategy,
   onDeleteStrategy,
-  onResetDefaultStrategies,
 }) => {
   const toast = useToast();
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);

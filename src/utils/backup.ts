@@ -72,7 +72,7 @@ export function parseSystemBackupJson(jsonString: string): { strategies: Strateg
   return { strategies, trades };
 }
 
-export function exportTradesToCSV(trades: TradeRecord[], strategyName = 'All'): string {
+export function exportTradesToCSV(trades: TradeRecord[]): string {
   const headers = [
     'Trade ID',
     'Date & Time',

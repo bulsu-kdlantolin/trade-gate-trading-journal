@@ -9,7 +9,7 @@ import { normalizeSymbolToTicker } from '../../services/livePriceService';
 import { getGradeStyle } from '../../utils/gradeStyles';
 import { getSpotActionStyle } from '../../utils/badgeStyles';
 import { useToast } from '../../context/ToastContext';
-import { playMicroTick, playSuccessChime, playModalOpen, playModalClose, playDangerAction } from '../../utils/audioTelemetry';
+import { playMicroTick, playSuccessChime, playModalOpen, playModalClose } from '../../utils/audioTelemetry';
 import {
   Wallet,
   Coins,
@@ -17,22 +17,15 @@ import {
   TrendingDown,
   RefreshCw,
   Search,
-  ExternalLink,
   Eye,
   CheckCircle2,
-  AlertTriangle,
   ArrowUpRight,
   ArrowDownRight,
   ChevronDown,
   ChevronUp,
   X,
   Plus,
-  ShieldCheck,
-  Building2,
-  Target,
-  Clock,
   Layers,
-  Sparkles,
 } from 'lucide-react';
 
 interface SpotCurrentHoldingsProps {
@@ -40,7 +33,6 @@ interface SpotCurrentHoldingsProps {
   activeStrategy: StrategyProfile | null;
   onUpdateTrade: (id: string, updates: Partial<TradeRecord>) => Promise<unknown>;
   onOpenDetail: (trade: TradeRecord) => void;
-  onOpenEdit: (trade: TradeRecord) => void;
   onNavigateToTerminal?: () => void;
 }
 
@@ -68,7 +60,6 @@ export const SpotCurrentHoldings: React.FC<SpotCurrentHoldingsProps> = React.mem
   activeStrategy,
   onUpdateTrade,
   onOpenDetail,
-  onOpenEdit,
   onNavigateToTerminal,
 }) => {
   const toast = useToast();

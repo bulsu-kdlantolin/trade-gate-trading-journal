@@ -9,7 +9,7 @@ import { CryptoIcon } from '../common/CryptoIcon';
 import { CircleFlag } from '../common/CircleFlag';
 import { ConfirmDeleteModal } from '../common/ConfirmDeleteModal';
 import { getErrorMessage } from '../../utils/errors';
-import { playMicroTick, playModalOpen, playModalClose, playSuccessChime, playDangerAction } from '../../utils/audioTelemetry';
+import { playModalOpen, playModalClose, playSuccessChime, playDangerAction } from '../../utils/audioTelemetry';
 import {
   getSavedTradingSessions,
   saveTradingSessions,
@@ -31,7 +31,6 @@ import {
   Trash2,
   FileSpreadsheet,
   Clock,
-  ShieldCheck,
   Edit3,
   Check,
   Coins,
@@ -91,8 +90,6 @@ export const SettingsHub: React.FC<SettingsHubProps> = React.memo(({
       setSelectedCurrency(activeStrategy.baseCurrency);
     }
   }, [activeStrategy?.baseCurrency]);
-
-  const currentCurrencySymbol = getCurrencySymbol(selectedCurrency);
 
   const handleSelectCurrency = async (newCurrency: string) => {
     if (newCurrency === selectedCurrency && activeStrategy?.baseCurrency === newCurrency) {

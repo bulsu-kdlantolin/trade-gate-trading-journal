@@ -17,7 +17,6 @@ import {
 } from '../common/StrategyLogo';
 import {
   X,
-  Plus,
   Trash2,
   GripVertical,
   ChevronUp,
@@ -25,8 +24,6 @@ import {
   ShieldCheck,
   Sparkles,
   Save,
-  Sliders,
-  Check,
   AlertCircle,
   Upload,
   Link as LinkIcon,

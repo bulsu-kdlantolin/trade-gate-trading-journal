@@ -21,7 +21,6 @@ import { calculateFuturesMetrics, calculateSpotMetrics } from '../../utils/crypt
 import { getCurrentActiveSession } from '../../utils/sessionClock';
 import { getGradeStyle } from '../../utils/gradeStyles';
 import { getCurrencySymbol, isCryptoCurrency, formatNumberOnly } from '../../utils/currency';
-import { CryptoIcon } from '../common/CryptoIcon';
 import { StrategyLogo } from '../common/StrategyLogo';
 import { CurrencyBadge } from '../common/CurrencyDisplay';
 import { SESSION_STYLES } from '../../utils/badgeStyles';
@@ -37,25 +36,17 @@ import {
 import { useToast } from '../../context/ToastContext';
 import {
   ShieldCheck,
-  CheckSquare,
-  Square,
   Lock,
-  Unlock,
   Upload,
   Link as LinkIcon,
   X,
   ZoomIn,
   Send,
-  AlertTriangle,
-  RotateCcw,
-  CheckCheck,
   Check,
   Key,
   Sliders,
   FileText,
   CheckCircle2,
-  ArrowRight,
-  Sparkles,
 } from 'lucide-react';
 
 interface PreTradeGateProps {
@@ -294,27 +285,6 @@ export const PreTradeGate: React.FC<PreTradeGateProps> = React.memo(({
     notes,
     checkedRules,
   ]);
-
-  const handleClearDraft = () => {
-    if (!strategy) return;
-    playDangerAction();
-    try {
-      localStorage.removeItem(getDraftStorageKey(strategy.id));
-    } catch { }
-    setCheckedRules({});
-    setEntryPrice(0);
-    setStopLossPrice(0);
-    setTakeProfitPrice(0);
-    setSpotEntryPrice(0);
-    setSpotTargetSellPrice(0);
-    setSpotStopLossPrice(0);
-    setExitPriceInput(0);
-    setEntryOutcome('Active');
-    setScreenshotData(null);
-    setScreenshotUrlInput('');
-    setNotes('');
-    toast.info('Draft Cleared', 'Trade planning parameters have been reset.');
-  };
 
   // Derived Checklist Scoring & Grade
   const {
@@ -793,6 +763,7 @@ export const PreTradeGate: React.FC<PreTradeGateProps> = React.memo(({
       {/* ─── MANDATORY PRE-TRADE GATE CHECKLIST MODAL (SCOPED TO JOURNAL & GATE PAGE) ─── */}
       {isGateModalOpen && (
         <div
+          ref={gateModalRef}
           role="dialog"
           aria-modal="true"
           aria-label="Pre-Trade Discipline Gate Checklist"

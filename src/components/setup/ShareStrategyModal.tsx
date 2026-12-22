@@ -4,7 +4,7 @@ import { useToast } from '../../context/ToastContext';
 import { useModalA11y } from '../../hooks/useModalA11y';
 import { getErrorMessage } from '../../utils/errors';
 import { playSuccessChime, playModalClose } from '../../utils/audioTelemetry';
-import { Download, Copy, X, Check, ShieldCheck, FileText, Sparkles, Layers } from 'lucide-react';
+import { Download, Copy, X, Check, ShieldCheck, FileText, Sparkles } from 'lucide-react';
 import { TradeGateLogo } from '../common/TradeGateLogo';
 import { StrategyLogo } from '../common/StrategyLogo';
 

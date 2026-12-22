@@ -3,18 +3,16 @@ import { TradeRecord, isFuturesTrade, isSpotTrade } from '../../types/trade';
 import { CryptoIcon } from './CryptoIcon';
 import { VenueIcon } from './VenueIcon';
 import { CurrencyDisplay, CurrencyBadge } from './CurrencyDisplay';
-import { getCurrencySymbol, isCryptoCurrency } from '../../utils/currency';
 import { getGradeStyle } from '../../utils/gradeStyles';
 import { getSessionStyle, getSpotActionStyle } from '../../utils/badgeStyles';
 import { useModalA11y } from '../../hooks/useModalA11y';
 import { playModalClose } from '../../utils/audioTelemetry';
-import { X, CheckCircle2, AlertTriangle, ShieldCheck, Clock, ExternalLink, ZoomIn, Share2 } from 'lucide-react';
+import { X, CheckCircle2, AlertTriangle, ZoomIn, Share2 } from 'lucide-react';
 
 interface TradeDetailModalProps {
   trade: TradeRecord | null;
   onClose: () => void;
   onShare?: (trade: TradeRecord) => void;
-  currencySymbol?: string;
   baseCurrency?: string;
 }
 
@@ -22,7 +20,6 @@ export const TradeDetailModal: React.FC<TradeDetailModalProps> = ({
   trade,
   onClose,
   onShare,
-  currencySymbol = '$',
   baseCurrency = 'USD',
 }) => {
   const [isZoomed, setIsZoomed] = useState(false);

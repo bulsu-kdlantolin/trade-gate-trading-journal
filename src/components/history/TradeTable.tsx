@@ -7,7 +7,7 @@ import { TradeDetailModal } from '../common/TradeDetailModal';
 import { TradeEditModal } from './TradeEditModal';
 import { ConfirmDeleteModal } from '../common/ConfirmDeleteModal';
 import { AnimatedSelect, SelectOption } from '../common/AnimatedSelect';
-import { getCurrencySymbol, isCryptoCurrency } from '../../utils/currency';
+import { getCurrencySymbol } from '../../utils/currency';
 import { CurrencyDisplay, CurrencyBadge } from '../common/CurrencyDisplay';
 import { getGradeStyle } from '../../utils/gradeStyles';
 import { getSessionStyle, getSpotActionStyle, getTimeframeHorizonStyle } from '../../utils/badgeStyles';
@@ -453,7 +453,6 @@ export const TradeTable: React.FC<TradeTableProps> = React.memo(({
           activeStrategy={activeStrategy}
           onUpdateTrade={onUpdateTrade}
           onOpenDetail={handleOpenDetail}
-          onOpenEdit={handleOpenEdit}
           onNavigateToTerminal={onNavigateToTerminal}
         />
       ) : viewMode === 'calendar' ? (
@@ -461,7 +460,6 @@ export const TradeTable: React.FC<TradeTableProps> = React.memo(({
           trades={filteredTrades}
           onSelectTrade={handleOpenDetail}
           onEditTrade={handleOpenEdit}
-          currencySymbol={currencySymbol}
           baseCurrency={activeStrategy?.baseCurrency}
         />
       ) : (
@@ -1108,7 +1106,6 @@ export const TradeTable: React.FC<TradeTableProps> = React.memo(({
                     <TradeDetailModal
                       trade={selectedTradeForDetail}
                       onClose={handleCloseDetail}
-                      currencySymbol={currencySymbol}
                       baseCurrency={activeStrategy?.baseCurrency}
                       onShare={(t) => {
                         handleCloseDetail();

@@ -367,7 +367,6 @@ export function App() {
                       }
                     }}
                     onDeleteStrategy={deleteStrategy}
-                    onResetDefaultStrategies={resetToDefaultStrategies}
                   />
                 </Suspense>
               </div>

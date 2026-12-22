@@ -20,7 +20,6 @@ import {
   Sparkles,
   AlertTriangle,
   Clock,
-  Layers,
   Plus,
 } from 'lucide-react';
 

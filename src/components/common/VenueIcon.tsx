@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Building2, Cpu, Shield, Globe } from 'lucide-react';
 
 export interface VenueIconProps {
   venue: string;

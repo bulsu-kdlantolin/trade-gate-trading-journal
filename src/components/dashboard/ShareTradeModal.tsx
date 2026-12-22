@@ -9,7 +9,7 @@ import { useToast } from '../../context/ToastContext';
 import { useModalA11y } from '../../hooks/useModalA11y';
 import { getErrorMessage } from '../../utils/errors';
 import { playSuccessChime, playModalClose } from '../../utils/audioTelemetry';
-import { Download, Copy, X, Check, ShieldCheck, TrendingUp, TrendingDown, Image as ImageIcon } from 'lucide-react';
+import { Download, Copy, X, ShieldCheck } from 'lucide-react';
 
 interface ShareTradeModalProps {
   trade: TradeRecord | null;

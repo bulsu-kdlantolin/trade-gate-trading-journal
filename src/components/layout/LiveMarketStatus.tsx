@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLivePrices } from '../../hooks/useLivePrices';
-import { RotateCcw, Zap, CheckCircle2, AlertCircle } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { playMicroTick, playSuccessChime } from '../../utils/audioTelemetry';
 
 export const LiveMarketStatus: React.FC<{ className?: string }> = ({ className = '' }) => {

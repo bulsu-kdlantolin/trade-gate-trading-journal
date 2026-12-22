@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { StrategyProfile } from '../../types/strategy';
 import { getCurrentActiveSession, formatDeviceClock } from '../../utils/sessionClock';
 import { SessionStatus } from '../../types/session';
-import { getCurrencySymbol, isCryptoCurrency, formatCurrencyAmount, formatNumberOnly } from '../../utils/currency';
+import { isCryptoCurrency, formatCurrencyAmount, formatNumberOnly } from '../../utils/currency';
 import { CryptoIcon } from '../common/CryptoIcon';
 import { ThemeToggleButton } from './ThemeToggleButton';
 import { AudioToggleButton } from './AudioToggleButton';
@@ -132,8 +132,6 @@ export const TopHeader: React.FC<TopHeaderProps> = React.memo(({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
-
-  const currencySymbol = getCurrencySymbol(activeStrategy?.baseCurrency);
 
   const getModeBadge = (mode?: string) => {
     if (mode === 'futures') {

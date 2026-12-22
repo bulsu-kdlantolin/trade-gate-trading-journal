@@ -13,7 +13,6 @@ import {
   Sun,
   Moon,
   ChevronRight,
-  Check,
   Command,
   X,
   ArrowRight,

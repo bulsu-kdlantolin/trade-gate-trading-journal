@@ -9,7 +9,7 @@ import { useModalA11y } from '../../hooks/useModalA11y';
 import { getErrorMessage } from '../../utils/errors';
 import { ConfirmDeleteModal } from '../common/ConfirmDeleteModal';
 import { playMicroTick, playModalClose, playDangerAction, playSuccessChime } from '../../utils/audioTelemetry';
-import { X, Save, Edit3, DollarSign, Check, Trash2 } from 'lucide-react';
+import { X, Save, Edit3, Trash2 } from 'lucide-react';
 
 interface TradeEditModalProps {
   trade: TradeRecord | null;

@@ -12,7 +12,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from 'recharts';
-import { TrendingUp, TrendingDown, DollarSign, Percent } from 'lucide-react';
+import { TrendingUp, TrendingDown, Percent } from 'lucide-react';
 
 interface EquityChartProps {
   trades: TradeRecord[];

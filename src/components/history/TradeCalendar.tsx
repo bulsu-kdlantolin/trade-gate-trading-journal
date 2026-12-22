@@ -11,7 +11,6 @@ interface TradeCalendarProps {
   trades: TradeRecord[];
   onSelectTrade?: (trade: TradeRecord) => void;
   onEditTrade?: (trade: TradeRecord) => void;
-  currencySymbol?: string;
   baseCurrency?: string;
 }
 
@@ -19,7 +18,6 @@ interface TradeCalendarProps {
     trades,
     onSelectTrade,
     onEditTrade,
-    currencySymbol = '$',
     baseCurrency = 'USD',
   }) => {
     const [currentDate, setCurrentDate] = useState(() => new Date());
