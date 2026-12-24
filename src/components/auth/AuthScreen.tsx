@@ -11,7 +11,14 @@ import {
   Mail,
 } from 'lucide-react';
 import { TradeGateLogo } from '../common/TradeGateLogo';
+import { AudioToggleButton } from '../layout/AudioToggleButton';
 import { useAuth } from '../../context/AuthContext';
+import {
+  playDangerAction,
+  playMicroTick,
+  playSuccessChime,
+  playTabSwitch,
+} from '../../utils/audioTelemetry';
 import './auth.css';
 
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset';
@@ -47,6 +54,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
   }, [isPasswordRecovery]);
 
   const switchMode = (nextMode: AuthMode) => {
+    playTabSwitch();
     setMode(nextMode);
     setPassword('');
     setConfirmPassword('');
@@ -61,10 +69,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
     setNotice('');
 
     if (mode === 'reset' && password !== confirmPassword) {
+      playDangerAction();
       setError('Those passwords do not match. Check both fields and try again.');
       return;
     }
 
+    playMicroTick();
     setIsSubmitting(true);
     try {
       if (mode === 'signin') {
@@ -78,7 +88,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
       } else {
         await updatePassword(password);
       }
+      playSuccessChime();
     } catch (err) {
+      playDangerAction();
       setError(err instanceof Error ? err.message : 'We could not complete that request. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -126,7 +138,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
   return (
     <main className="auth-page">
       <div className="auth-shell">
-        <a className="auth-back-link" href="/">
+        <a className="auth-back-link" href="/" onClick={playMicroTick}>
           <ArrowLeft size={14} strokeWidth={1.8} />
           <span>Back to home</span>
         </a>
@@ -134,6 +146,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
         <section className="auth-card" aria-labelledby="auth-title">
           <div className="auth-topline">
             <TradeGateLogo size="lg" variant="full" showBadge />
+            <AudioToggleButton />
           </div>
 
           <div className="auth-heading-block" key={mode}>
@@ -177,7 +190,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
                     value={password}
                     onChange={event => setPassword(event.target.value)}
                   />
-                  <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                  <button className="auth-password-toggle" type="button" onClick={() => { playMicroTick(); setShowPassword(value => !value); }} aria-label={showPassword ? 'Hide password' : 'Show password'}>
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </span>

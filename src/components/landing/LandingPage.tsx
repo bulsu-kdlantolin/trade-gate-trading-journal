@@ -287,10 +287,10 @@ const LandingPage: React.FC = () => {
           <TradeGateLogo size="md" variant="full" showBadge />
         </a>
         <nav aria-label="Main navigation" className="landing-links">
-          <a href="#gate" aria-current={activeNavSection === 'gate' ? 'location' : undefined}>The Gate</a>
-          <a href="#risk-engine" aria-current={activeNavSection === 'risk-engine' ? 'location' : undefined}>Risk Engine</a>
-          <a href="#analytics" aria-current={activeNavSection === 'analytics' ? 'location' : undefined}>Analytics</a>
-          <a href="#local-first" aria-current={activeNavSection === 'local-first' ? 'location' : undefined}>Cloud Sync</a>
+          <a href="#gate" onClick={playMicroTick} aria-current={activeNavSection === 'gate' ? 'location' : undefined}>The Gate</a>
+          <a href="#risk-engine" onClick={playMicroTick} aria-current={activeNavSection === 'risk-engine' ? 'location' : undefined}>Risk Engine</a>
+          <a href="#analytics" onClick={playMicroTick} aria-current={activeNavSection === 'analytics' ? 'location' : undefined}>Analytics</a>
+          <a href="#local-first" onClick={playMicroTick} aria-current={activeNavSection === 'local-first' ? 'location' : undefined}>Cloud Sync</a>
         </nav>
         <span className="landing-nav-indicator" aria-hidden="true" />
         <div className="landing-nav-controls" role="group" aria-label="Display and sound settings">
