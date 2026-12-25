@@ -11,7 +11,6 @@ import {
   Mail,
 } from 'lucide-react';
 import { TradeGateLogo } from '../common/TradeGateLogo';
-import { AudioToggleButton } from '../layout/AudioToggleButton';
 import { useAuth } from '../../context/AuthContext';
 import {
   playDangerAction,
@@ -146,7 +145,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
         <section className="auth-card" aria-labelledby="auth-title">
           <div className="auth-topline">
             <TradeGateLogo size="lg" variant="full" showBadge />
-            <AudioToggleButton />
           </div>
 
           <div className="auth-heading-block" key={mode}>

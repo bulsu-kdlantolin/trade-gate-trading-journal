@@ -78,7 +78,7 @@
 
 .auth-topline {
   min-height: 42px;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   padding-bottom: 23px;
   border-bottom: 1px solid color-mix(in srgb, var(--tg-border) 70%, transparent);

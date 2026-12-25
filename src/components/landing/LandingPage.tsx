@@ -19,6 +19,7 @@ import { AudioToggleButton } from '../layout/AudioToggleButton';
 import { ThemeToggleButton } from '../layout/ThemeToggleButton';
 import { PreTradeChecklistPanel } from '../terminal/PreTradeChecklistPanel';
 import { DEFAULT_CRYPTO_STRATEGIES } from '../../types/strategy';
+import type { MarginType } from '../../types/trade';
 import { CryptoIcon } from '../common/CryptoIcon';
 import { calculateFuturesMetrics } from '../../utils/cryptoMath';
 import {
@@ -57,9 +58,9 @@ const steps = [
 ];
 
 const sampleTrades = [
-  { asset: 'BTCUSDT.P', mode: 'PERP', leverage: '20x', direction: 'Long', grade: 'A+', r: '+2.65R', session: 'London', discipline: 'Disciplined' },
-  { asset: 'SOLUSDT.P', mode: 'PERP', leverage: '10x', direction: 'Short', grade: 'A', r: '+2.10R', session: 'NY AM', discipline: 'Disciplined' },
-  { asset: 'ETHUSDT', mode: 'SPOT', leverage: '1x', direction: 'Long', grade: 'C', r: '-1.00R', session: 'Asia', discipline: 'FOMO · Chased Price' },
+  { asset: 'BTCUSDT.P', symbol: 'BTC', mode: 'PERP', leverage: '20x', direction: 'Long', grade: 'A+', r: '+2.65R', session: 'London', discipline: 'Disciplined' },
+  { asset: 'SOLUSDT.P', symbol: 'SOL', mode: 'PERP', leverage: '10x', direction: 'Short', grade: 'A', r: '+2.10R', session: 'NY AM', discipline: 'Disciplined' },
+  { asset: 'ETHUSDT', symbol: 'ETH', mode: 'SPOT', leverage: '1x', direction: 'Long', grade: 'C', r: '-1.00R', session: 'Asia', discipline: 'FOMO · Chased Price' },
 ];
 
 const gradeRows = [
@@ -87,6 +88,7 @@ const LandingPage: React.FC = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [activeNavSection, setActiveNavSection] = useState('gate');
   const [direction, setDirection] = useState<'Long' | 'Short'>('Long');
+  const [marginType, setMarginType] = useState<MarginType>('Cross');
   const [entryPrice, setEntryPrice] = useState('46100');
   const [stopLossPrice, setStopLossPrice] = useState('45640');
   const [takeProfitPrice, setTakeProfitPrice] = useState('47250');
@@ -206,7 +208,7 @@ const LandingPage: React.FC = () => {
     takeProfitPrice: Number(takeProfitPrice) || 0,
     leverage: Number(leverage) || 1,
     direction,
-    marginType: 'Cross',
+    marginType,
   });
   const entryValue = Number(entryPrice) || 0;
   const targetValue = Number(takeProfitPrice) || 0;
@@ -389,19 +391,42 @@ const LandingPage: React.FC = () => {
                   {direction === 'Long' ? <TrendingUp aria-hidden="true" /> : <ArrowDownRight aria-hidden="true" />}
                   {direction}
                 </button>
-                <span className="control-chip">Cross Margin</span>
+                <button
+                  className="control-chip margin-chip"
+                  type="button"
+                  aria-label={`Margin mode: ${marginType}`}
+                  aria-pressed={marginType === 'Isolated'}
+                  title={`Switch to ${marginType === 'Cross' ? 'Isolated' : 'Cross'} Margin`}
+                  onClick={() => {
+                    setMarginType((current) => current === 'Cross' ? 'Isolated' : 'Cross');
+                    playMicroTick();
+                  }}
+                >
+                  {marginType} Margin
+                </button>
                 <label className="control-chip leverage-chip">
                   <span className="sr-only">Leverage</span>
-                  <select
-                    aria-label="Leverage"
+                  <input
+                    aria-label="Leverage multiplier"
+                    type="number"
+                    min="1"
+                    max="125"
+                    step="1"
                     value={leverage}
                     onChange={(event) => {
-                      playMicroTick();
-                      setLeverage(event.target.value);
+                      if (event.target.value === '') {
+                        setLeverage('');
+                        return;
+                      }
+                      const nextLeverage = Number.parseInt(event.target.value, 10);
+                      setLeverage(String(Number.isFinite(nextLeverage) ? Math.min(125, Math.max(1, nextLeverage)) : 1));
                     }}
-                  >
-                    {[5, 10, 20, 30, 50].map((value) => <option value={value} key={value}>{value}×</option>)}
-                  </select>
+                    onBlur={() => {
+                      const currentLeverage = Number.parseInt(leverage, 10);
+                      setLeverage(String(Number.isFinite(currentLeverage) ? Math.min(125, Math.max(1, currentLeverage)) : 1));
+                    }}
+                  />
+                  <span aria-hidden="true">×</span>
                   <SlidersHorizontal aria-hidden="true" />
                 </label>
               </div>
@@ -455,7 +480,12 @@ const LandingPage: React.FC = () => {
                   <tbody>
                     {sampleTrades.map((trade) => (
                       <tr key={trade.asset}>
-                        <td className="mono asset-cell">{trade.asset}</td>
+                        <td className="mono asset-cell">
+                          <span className="asset-cell-content">
+                            <CryptoIcon symbol={trade.symbol} size="xs" />
+                            <span>{trade.asset}</span>
+                          </span>
+                        </td>
                         <td><span className="table-mode">{trade.mode}</span></td>
                         <td className="mono">{trade.leverage}</td>
                         <td className={trade.direction === 'Long' ? 'positive' : 'negative'}>{trade.direction === 'Long' ? <TrendingUp className="table-direction-icon" aria-hidden="true" /> : <ArrowDownRight className="table-direction-icon" aria-hidden="true" />} {trade.direction}</td>
