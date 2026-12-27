@@ -482,6 +482,9 @@ export const SettingsHub: React.FC<SettingsHubProps> = React.memo(({
                     </div>
 
                     <div className="divide-y divide-border/60">
+                      <p className="pb-3 text-xs leading-relaxed text-text-secondary text-pretty">
+                        Browser-only records are not merged into a cloud account automatically. Export a JSON snapshot from that workspace, then use <span className="font-semibold text-text-primary">Import Backup</span> here. Importing replaces this account&apos;s current strategies and trades.
+                      </p>
                       {/* JSON Full Snapshot Row */}
                       <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>

@@ -1,4 +1,4 @@
-import React, { FormEvent, useEffect, useState } from 'react';
+import React, { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -21,6 +21,33 @@ import {
 import './auth.css';
 
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset';
+
+function getAuthErrorMessage(error: unknown): string {
+  const authError = error as { message?: unknown; code?: unknown } | null;
+  const message = typeof authError?.message === 'string' ? authError.message.toLowerCase() : '';
+  const code = typeof authError?.code === 'string' ? authError.code.toLowerCase() : '';
+  const details = `${code} ${message}`;
+
+  if (/invalid_credentials|invalid login credentials|invalid password/.test(details)) {
+    return 'Email or password is incorrect. Check both and try again, or reset your password.';
+  }
+  if (/user_already_exists|already registered|already been registered|email.*already/.test(details)) {
+    return 'An account with this email already exists. Sign in or reset your password.';
+  }
+  if (/email_not_confirmed|email not confirmed/.test(details)) {
+    return 'Confirm your email from the link in your inbox before signing in.';
+  }
+  if (/weak_password|password.*(short|characters|weak)|minimum.*password/.test(details)) {
+    return 'Choose a password with at least 8 characters and try again.';
+  }
+  if (/rate.?limit|too many requests|over_email_send_rate_limit/.test(details)) {
+    return 'Too many attempts. Wait a few minutes, then try again.';
+  }
+  if (/failed to fetch|network|timeout|load failed|fetch failed/.test(details)) {
+    return 'We could not reach the account service. Check your connection and try again.';
+  }
+  return 'We could not complete that request. Please check your details and try again.';
+}
 
 function getPasswordStrength(password: string): number {
   if (!password) return 0;
@@ -46,14 +73,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const focusAfterModeSwitch = useRef(false);
   const passwordStrength = getPasswordStrength(password);
 
   useEffect(() => {
     if (isPasswordRecovery) setMode('reset');
   }, [isPasswordRecovery]);
 
+  useEffect(() => {
+    if (!focusAfterModeSwitch.current) return;
+    focusAfterModeSwitch.current = false;
+    const fieldId = mode === 'reset' ? 'auth-password' : 'auth-email';
+    document.getElementById(fieldId)?.focus({ preventScroll: true });
+  }, [mode]);
+
   const switchMode = (nextMode: AuthMode) => {
     playTabSwitch();
+    focusAfterModeSwitch.current = true;
     setMode(nextMode);
     setPassword('');
     setConfirmPassword('');
@@ -90,7 +126,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
       playSuccessChime();
     } catch (err) {
       playDangerAction();
-      setError(err instanceof Error ? err.message : 'We could not complete that request. Please try again.');
+      setError(getAuthErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -207,7 +243,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ isPasswordRecovery = fal
                       {[0, 1, 2, 3].map(index => <i key={index} aria-hidden="true" className={index < passwordStrength ? `is-active strength-${passwordStrength}` : ''} />)}
                     </span>
                     <span role="status" aria-live="polite" aria-atomic="true">
-                      {password ? (passwordStrength < 2 ? 'Keep going — use 8+ characters' : passwordStrength < 4 ? 'Good start — add more variety' : 'Strong password') : 'Use at least 8 characters'}
+                      {!password || password.length < 8
+                        ? 'Use at least 8 characters'
+                        : passwordStrength < 2
+                          ? 'Minimum met — add more variety'
+                          : passwordStrength < 4
+                            ? 'Good start — add more variety'
+                            : 'Strong password'}
                     </span>
                   </span>
                 )}

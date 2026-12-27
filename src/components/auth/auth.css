@@ -162,7 +162,7 @@
 
 .auth-inline-link {
   display: inline-flex;
-  min-height: 20px;
+  min-height: 24px;
   align-self: flex-end;
   align-items: center;
   justify-content: center;
@@ -270,10 +270,12 @@
 }
 
 .auth-password-guidance {
-  min-height: 14px;
+  min-height: 18px;
+  flex-wrap: wrap;
   gap: 9px;
-  color: var(--tg-text-muted);
-  font-size: 10px;
+  color: var(--tg-text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
   font-weight: 450;
 }
 
